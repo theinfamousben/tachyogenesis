@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using Godot;
 using Tachyogenesis.Scripts;
@@ -5,6 +6,7 @@ using Tachyogenesis.Scripts.Entity.StaticInteractableObject;
 
 namespace Tachyogenesis.Data.Cutscenes.Facility;
 
+[Obsolete("Unused Script")]
 public class Facility0BotSequence : Cutscene
 {
     public override async Task Play(Node host)

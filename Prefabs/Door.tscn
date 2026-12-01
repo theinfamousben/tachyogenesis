@@ -15,6 +15,9 @@ animations = [{
 "speed": 5.0
 }]
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ega07"]
+size = Vector2(32, 64)
+
 [node name="Door" type="CharacterBody2D" unique_id=167602863]
 script = ExtResource("1_enifj")
 
@@ -22,3 +25,7 @@ script = ExtResource("1_enifj")
 material = ExtResource("2_0nao1")
 scale = Vector2(0.25, 0.25)
 sprite_frames = SubResource("SpriteFrames_a1n5f")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1859861685]
+position = Vector2(0, -16)
+shape = SubResource("RectangleShape2D_ega07")

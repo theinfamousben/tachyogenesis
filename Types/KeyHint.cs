@@ -7,13 +7,13 @@ namespace Tachyogenesis.Types;
 
 public static class KeyHint
 {
-    public static int GetKey(string key, string input)
+    public static int GetKey(string key, string input) => input switch
     {
-        if (input == "pc") return (int)PCKeyHint[key];
-        if (input == "xbox") return (int)XboxKeyHint[key];
-        if (input == "ps") return (int)PSKeyHint[key];
-        return 0;
-    }
+        "pc" => (int)PCKeyHint[key],
+        "xbox" => (int)XboxKeyHint[key],
+        "ps" => (int)PSKeyHint[key],
+        _ => 0
+    };
 
     public static int GetKey(string key, @Input input) => GetKey(key, InputToString[input]);
     

@@ -5,30 +5,55 @@ using Godot;
 
 namespace Tachyogenesis.Scripts;
 
-public class ErrorHelper
+public partial class ErrorHelper : Node
 {
-    public readonly List<Error> errors = 
+    private const string NotSetPlaceholder = "[not set]";
+
+    public static void SceneChanged()
+    {
+        foreach (var e in Errors)
+        {
+            e.thrownInScene = false;
+        }
+    }
+    
+    private static readonly List<Error> Errors = 
     [
-        new("Camera Clamps Not Set", Errors.CameraClampsNotSet),
-        new("Outline Material Not Set", Errors.OutlineMaterialNotSet)
+        // --- MISC ---
+        new("Camera Clamps Not Set", Scripts.Errors.CameraClampsNotSet),
+        new("Outline Material Not Set", Scripts.Errors.OutlineMaterialNotSet),
+        
+        // --- CUTSCENES ---
+        new("Invalid Cutscene Host", Scripts.Errors.InvalidCutsceneHost),
     ];
-    public void ThrowOnce(Error e, string caller = "[none]")
+    
+    public static void ThrowOnce(Error e, string caller = NotSetPlaceholder)
     {
         if (e.thrown) return;
         Throw(e, caller);
-        GetError(e.errorEnum).thrown = true;
     }
 
-    public void ThrowOnce(Errors errorEnum, string caller = "[none]") => ThrowOnce(GetError(errorEnum), caller);
+    public static void ThrowOnce(Errors errorEnum, string caller = NotSetPlaceholder) => ThrowOnce(GetError(errorEnum), caller);
 
-    public void Throw(Error e, string caller = "[none]")
+    public static void ThrowOnceInScene(Error e, string caller = NotSetPlaceholder)
+    {
+        if (e.thrownInScene) return;
+        Throw(e, caller);
+    }
+
+    public static void ThrowOnceInScene(Errors errorEnum, string caller = NotSetPlaceholder)
+        => ThrowOnceInScene(GetError(errorEnum), caller);
+
+    public static void Throw(Error e, string caller = NotSetPlaceholder)
     {
         GD.PrintErr($"{caller}: {e.msg}");
+        e.thrown = true;
+        e.thrownInScene = true;
     }
 
-    public void Throw(Errors errorEnum, string caller = "[none]") => Throw(GetError(errorEnum), caller);
+    public static void Throw(Errors errorEnum, string caller = NotSetPlaceholder) => Throw(GetError(errorEnum), caller);
 
-    public Error GetError(Errors e) => errors.Find(error => error.errorEnum == e);
+    public static Error GetError(Errors e) => Errors.Find(error => error.errorEnum == e);
 }
 
 public class Error
@@ -40,12 +65,23 @@ public class Error
         this.thrown = thrown;
     }
 
+    public void ResetError()
+    {
+        thrownInScene = false;
+        thrown = false;
+    }
+
     public readonly Errors errorEnum;
     public readonly string msg;
+    public bool thrownInScene;
     public bool thrown = false;
 }
 public enum Errors
 {
+    // --- MISC ---
     CameraClampsNotSet,
-    OutlineMaterialNotSet
+    OutlineMaterialNotSet,
+    
+    // --- CUTSCENES ---
+    InvalidCutsceneHost,
 }

@@ -27,7 +27,6 @@ public partial class Controller : Node2D
 		}
 	}
 	public string CurrentMap { get; private set; }
-	public ErrorHelper ErrorHelper { get; private set; } = new();
 	public KeyHint.@Input InputMethod { get; set; }
 
 	// ----- GAME BOOLS -----

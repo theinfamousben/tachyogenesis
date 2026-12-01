@@ -1,3 +1,4 @@
+using System;
 using Tachyogenesis.Data.Cutscenes.Facility;
 using Tachyogenesis.Scripts.Entity.StaticInteractableObject;
 

@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Godot.Collections;
 using Tachyogenesis.Data;
 using Tachyogenesis.Scripts.Entity.NPC;
+using Tachyogenesis.Scripts.Entity.StaticInteractableObject;
 using Tachyogenesis.Types;
 
 namespace Tachyogenesis.Scripts;
@@ -19,16 +21,16 @@ public partial class Player : CharacterBody2D
 	[Signal] public delegate void HealthChangedEventHandler(float health);
 
 	// ----- NODES -----
-	private AnimatedSprite2D sprite;
-	private Controller controller;
+	private AnimatedSprite2D _sprite;
+	private Controller _controller;
 	
 	// ----- MOVEMENT -----
 	public float Speed { get; private set; } = 300.0f;
 	public float JumpVelocity { get; private set; }= -400.0f;
-	private Vector2 direction = new(1, 0);
-	private Vector2 reach = new(100, 0);
-	private Vector2 origin;
-	private CoordHist coordHist;
+	private Vector2 _direction = new(1, 0);
+	private Vector2 _reach = new(100, 0);
+	private Vector2 _origin;
+	private CoordHist _coordHist;
 	
 	// ----- COMBAT -----
 	public float Health { get; private set; }
@@ -38,12 +40,12 @@ public partial class Player : CharacterBody2D
 	
 	// ----- TIME MANIPULATION ----
 	private const float TimeScaleSnapZone = 0.25f;
-	private float timeScaleTarget = 1f;
-	private float heldTimeScaleOrigin;
-	private float heldTimeScaleTarget;
-	private bool heldTimeScaleTargetReached;
-	private bool slowdownHeld;
-	private bool speedupHeld;
+	private float _timeScaleTarget = 1f;
+	private float _heldTimeScaleOrigin;
+	private float _heldTimeScaleTarget;
+	private bool _heldTimeScaleTargetReached;
+	private bool _slowdownHeld;
+	private bool _speedupHeld;
 	// you'd think this is easy
 
 	/*
@@ -55,10 +57,10 @@ public partial class Player : CharacterBody2D
 	// ----- GODOT -----
 	public override void _Ready()
 	{
-		controller = GetNode<Controller>("/root/Controller");
-		sprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
-		origin = Position;
-		coordHist = new CoordHist(origin);
+		_controller = GetNode<Controller>("/root/Controller");
+		_sprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
+		_origin = Position;
+		_coordHist = new CoordHist(_origin);
 		Health = MaxHealth; // in case controller isn't called for some reason
 	}
 
@@ -103,7 +105,7 @@ public partial class Player : CharacterBody2D
 		if (dir != Vector2.Zero)
 		{
 			velocity.X = dir.X * Speed;
-			direction = dir;
+			_direction = dir;
 		}
 		else
 		{
@@ -112,7 +114,7 @@ public partial class Player : CharacterBody2D
 
 		Velocity = velocity;
 		MoveAndSlide();
-		coordHist.Add(new CoordinatePair(Position.X, Position.Y, controller.Elapsed));
+		_coordHist.Add(new CoordinatePair(Position.X, Position.Y, _controller.Elapsed));
 
 		if (Position.Y > 5000) Die();
 	}
@@ -129,51 +131,51 @@ public partial class Player : CharacterBody2D
 			Attack();
 		}
 
-		if (@event.IsActionPressed("time_down") && !slowdownHeld && !speedupHeld)
+		if (@event.IsActionPressed("time_down") && !_slowdownHeld && !_speedupHeld)
 		{
-			slowdownHeld = true;
-			heldTimeScaleOrigin = GetTimeScaleStage(controller.TimeScale);
-			heldTimeScaleTarget = heldTimeScaleOrigin > 0f ? 0f : -1f;
-			heldTimeScaleTargetReached = false;
-			timeScaleTarget = heldTimeScaleTarget;
+			_slowdownHeld = true;
+			_heldTimeScaleOrigin = GetTimeScaleStage(_controller.TimeScale);
+			_heldTimeScaleTarget = _heldTimeScaleOrigin > 0f ? 0f : -1f;
+			_heldTimeScaleTargetReached = false;
+			_timeScaleTarget = _heldTimeScaleTarget;
 		}
 
-		if (@event.IsActionReleased("time_down") && slowdownHeld)
+		if (@event.IsActionReleased("time_down") && _slowdownHeld)
 		{
-			slowdownHeld = false;
-			timeScaleTarget = heldTimeScaleTargetReached
-				? heldTimeScaleTarget
-				: heldTimeScaleOrigin;
-			if (!heldTimeScaleTargetReached)
-				controller.TimeScale = heldTimeScaleOrigin;
+			_slowdownHeld = false;
+			_timeScaleTarget = _heldTimeScaleTargetReached
+				? _heldTimeScaleTarget
+				: _heldTimeScaleOrigin;
+			if (!_heldTimeScaleTargetReached)
+				_controller.TimeScale = _heldTimeScaleOrigin;
 		}
 
-		if (@event.IsActionPressed("time_up") && !speedupHeld && !slowdownHeld)
+		if (@event.IsActionPressed("time_up") && !_speedupHeld && !_slowdownHeld)
 		{
-			speedupHeld = true;
-			heldTimeScaleOrigin = GetTimeScaleStage(controller.TimeScale);
-			heldTimeScaleTarget = heldTimeScaleOrigin < 0f ? 0f : 1f;
-			heldTimeScaleTargetReached = false;
-			timeScaleTarget = heldTimeScaleTarget;
+			_speedupHeld = true;
+			_heldTimeScaleOrigin = GetTimeScaleStage(_controller.TimeScale);
+			_heldTimeScaleTarget = _heldTimeScaleOrigin < 0f ? 0f : 1f;
+			_heldTimeScaleTargetReached = false;
+			_timeScaleTarget = _heldTimeScaleTarget;
 		}
 
-		if (@event.IsActionReleased("time_up") && speedupHeld)
+		if (@event.IsActionReleased("time_up") && _speedupHeld)
 		{
-			speedupHeld = false;
-			timeScaleTarget = heldTimeScaleTargetReached
-				? heldTimeScaleTarget
-				: heldTimeScaleOrigin;
-			if (!heldTimeScaleTargetReached)
-				controller.TimeScale = heldTimeScaleOrigin;
+			_speedupHeld = false;
+			_timeScaleTarget = _heldTimeScaleTargetReached
+				? _heldTimeScaleTarget
+				: _heldTimeScaleOrigin;
+			if (!_heldTimeScaleTargetReached)
+				_controller.TimeScale = _heldTimeScaleOrigin;
 		}
 	}
 	
 	// ----- MOVEMENT -----
-	private void UpdateDirection() => sprite.FlipH = direction.X < 0;
+	private void UpdateDirection() => _sprite.FlipH = _direction.X < 0;
 
 	private bool CanMove()
 	{
-		return !controller.InCutscene;
+		return !_controller.InCutscene;
 	}
 	
 	private void ProcessCameraMovement()
@@ -181,15 +183,15 @@ public partial class Player : CharacterBody2D
 		CoordinateRange clamps;
 		try
 		{
-			clamps = Constants.MAX_CAMERA_CLAMPS[controller.CurrentMap];
+			clamps = Constants.MAX_CAMERA_CLAMPS[_controller.CurrentMap];
 		}
 		catch (KeyNotFoundException)
 		{
-			controller.ErrorHelper.ThrowOnce(Errors.CameraClampsNotSet, this.ToString());
+			ErrorHelper.ThrowOnceInScene(Errors.CameraClampsNotSet, this.ToString());
 			clamps = new CoordinateRange();
 		}
 
-		controller.Camera.Position = new Vector2
+		_controller.Camera.Position = new Vector2
 		(
 			Mathf.Clamp (Position.X, clamps.x1, clamps.x2),
 			Mathf.Clamp (Position.Y, clamps.y1, clamps.y2)
@@ -204,7 +206,7 @@ public partial class Player : CharacterBody2D
 	
 	private void AttemptInteract()
 	{
-		if (controller.InCutscene) return;
+		if (_controller.InCutscene) return;
 		var targets = GetInteractablesWithinReach();
 
 		if (targets.Count < 1) return;
@@ -252,8 +254,8 @@ public partial class Player : CharacterBody2D
 	/// the two positions; one can conclude that the player is looking at the object if the direction
 	/// multiplied by the distance to the object is positive.
 	/// </summary>
-	private bool IsWithinReach(Node2D target) => Mathf.Abs(target.Position.X - Position.X) <= reach.X &&
-												 (target.Position.X - Position.X) * direction.X >= 0;
+	private bool IsWithinReach(Node2D target) => Mathf.Abs(target.Position.X - Position.X) <= _reach.X &&
+												 (target.Position.X - Position.X) * _direction.X >= 0;
 
 	private List<Entity.Entity> GetInteractables()
 	{
@@ -270,9 +272,10 @@ public partial class Player : CharacterBody2D
 	private List<Enemy> GetEnemies()
 	{
 		List<Enemy> targets = [];
-
-		foreach (Enemy e in GetTree().GetNodesInGroup("Enemy"))
+		
+		foreach (var node in GetTree().GetNodesInGroup("Enemy"))
 		{
+			var e = node as Enemy;
 			targets.Add(e);
 		}
 
@@ -306,13 +309,23 @@ public partial class Player : CharacterBody2D
 		var targets = GetInteractables();
 		foreach (var target in targets)
 		{
-			if (target is not Entity.Entity e) continue;
+			if (target is not { } e) continue;
 			e.SetOutline(false);
 		}
 
 		if (targets.Count < 1) return;
 		var closest = GetClosestTarget(targets);
-		if (IsWithinReach(closest)) closest.SetOutline(true);
+		if (IsWithinReach(closest))
+        { 
+            if (closest is Door { Locked: true } || !closest.Interactable)
+            {
+                closest.SetOutline(true, pColor: Colors.Gray, showHint: false);
+            }
+            else
+            {
+                closest.SetOutline(true);
+            }
+        }
 	}
 
 	private static float GetTimeScaleStage(double scale)
@@ -331,13 +344,13 @@ public partial class Player : CharacterBody2D
 	private void UpdateTimeScale(double delta)
 	{
 		float t = 1 - Mathf.Exp(-2 * (float)delta);
-		controller.TimeScale += (timeScaleTarget - controller.TimeScale) * t;
+		_controller.TimeScale += (_timeScaleTarget - _controller.TimeScale) * t;
 
-		if ((slowdownHeld || speedupHeld) &&
-			Mathf.Abs(heldTimeScaleTarget - controller.TimeScale) <= TimeScaleSnapZone)
+		if ((_slowdownHeld || _speedupHeld) &&
+			Mathf.Abs(_heldTimeScaleTarget - _controller.TimeScale) <= TimeScaleSnapZone)
 		{
-			controller.TimeScale = heldTimeScaleTarget;
-			heldTimeScaleTargetReached = true;
+			_controller.TimeScale = _heldTimeScaleTarget;
+			_heldTimeScaleTargetReached = true;
 		}
 	}
 

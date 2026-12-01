@@ -4,8 +4,7 @@ namespace Tachyogenesis.Scripts.Entity.StaticInteractableObject;
 
 public partial class StaticInteractableObject : Entity
 {
-	
-	public StaticInteractableObject()
+    protected StaticInteractableObject()
 	{
 		Interactable = true;
 		Invincible = true;

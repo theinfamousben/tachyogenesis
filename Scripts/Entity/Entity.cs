@@ -1,4 +1,5 @@
 using System;
+using System.Reflection.Metadata.Ecma335;
 using Godot;
 using Tachyogenesis.Types;
 
@@ -6,17 +7,19 @@ namespace Tachyogenesis.Scripts.Entity;
 
 public partial class Entity : CharacterBody2D
 {
-	public Controller controller;
-	public bool Interactable { get; protected init; }
+    public bool Interactable { get; protected init; }
 	public float Health { get; private set; }
 	public float MaxHealth { get; protected init; }
 	public bool Invincible { get; set; }
 	
+    // --- Nodes ---
+	public Controller controller;
 	public AnimatedSprite2D sprite;
 	public ShaderMaterial shaderMaterial;
-	private bool outlineEnabled = true;
-	
-	public Entity()
+
+    private bool outlineEnabled = true;
+
+    protected Entity()
 	{
 		Invincible = false;
 		Interactable = false;
@@ -53,9 +56,13 @@ public partial class Entity : CharacterBody2D
 
 	public virtual void Interact() { }
 	
-	public virtual void SetOutline(bool enabled)
-	{
-		if (enabled)
+	public virtual void SetOutline(bool enabled, Color? pColor = null, bool showBorder = true, bool showHint = true)
+    {
+        var color = pColor ?? new Color(1, 1, 1, 1);
+        
+        GD.Print(showHint);
+        
+		if (enabled && showHint && !HasNode("KeyHint"))
 		{
 			if (HasNode("KeyHint")) return;
 			
@@ -67,23 +74,28 @@ public partial class Entity : CharacterBody2D
 			spriteNode.Animation = KeyHint.InputToString[controller.InputMethod]; 
 			spriteNode.Frame = KeyHint.GetKey("interact", controller.InputMethod);
 			AddChild(instance);
-			
 		}
+
 		else if (HasNode("KeyHint"))
 		{
 			GetNode<Node2D>("KeyHint").Free();
 		}
-
+		
 		if (outlineEnabled == enabled) return;
 
 		outlineEnabled = enabled;
 		try
 		{
-			shaderMaterial.SetShaderParameter("enabled", enabled);
+            if (showBorder)
+            {
+                GD.Print(color);
+                shaderMaterial.SetShaderParameter("enabled", enabled);
+                shaderMaterial.SetShaderParameter("outline_color", color);
+            }
 		}
 		catch (NullReferenceException)
 		{
-			controller.ErrorHelper.ThrowOnce(Errors.OutlineMaterialNotSet, this.ToString()); 
+			ErrorHelper.ThrowOnce(Errors.OutlineMaterialNotSet, this.ToString()); 
 		}
 	}
 }

@@ -11,10 +11,14 @@ config_version=5
 [application]
 
 config/name="Tachyogenesis"
-config/version="p0.1.2"
+config/version="p0.1.3"
 run/main_scene="uid://dsc1mk15clred"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
 config/icon="uid://cmaou1orm3lt2"
+
+[autoload]
+
+ErrorHelper="*uid://dtfpoinrn62q7"
 
 [display]
 
