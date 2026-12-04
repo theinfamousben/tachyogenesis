@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" uid="uid://b6p57mnn6lhp" path="res://Scripts/Controller.cs" id="1_d8xt5"]
 [ext_resource type="PackedScene" uid="uid://bsp52rogj2mjx" path="res://Prefabs/Player.tscn" id="2_d8xt5"]
-[ext_resource type="PackedScene" uid="uid://dboe36707weur" path="res://Prefabs/HUD.tscn" id="4_0dyyu"]
+[ext_resource type="PackedScene" uid="uid://dboe36707weur" path="res://Prefabs/UI/HUD.tscn" id="4_0dyyu"]
 [ext_resource type="Texture2D" uid="uid://cto4qpgr7dhbw" path="res://Media/Images/Tilemap/facility_1.png" id="4_tmte0"]
-[ext_resource type="PackedScene" uid="uid://dn26sfqwipiba" path="res://Prefabs/DialogBox.tscn" id="4_wk8rj"]
-[ext_resource type="PackedScene" uid="uid://ds232qnxdg8c6" path="res://Prefabs/PauseMenu.tscn" id="6_0dyyu"]
+[ext_resource type="PackedScene" uid="uid://dn26sfqwipiba" path="res://Prefabs/UI/DialogBox.tscn" id="4_wk8rj"]
+[ext_resource type="PackedScene" uid="uid://ds232qnxdg8c6" path="res://Prefabs/UI/PauseMenu.tscn" id="6_0dyyu"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_wk8rj"]
 texture = ExtResource("4_tmte0")

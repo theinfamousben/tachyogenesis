@@ -4,13 +4,14 @@ using Tachyogenesis.Scripts.Entity.StaticInteractableObject;
 
 namespace Tachyogenesis.Scripts.Map.Facility._0;
 
+[Obsolete("Not used in game")]
 public partial class GreeterBot : CutsceneInitiator
 {
 	public async override void Interact()
 	{
-		controller.InCutscene = true;
+		Controller.InCutscene = true;
 		await new Facility0BotSequence().Play(this);
-		controller.InCutscene = false;
+		Controller.InCutscene = false;
 	}
 
 	public void AfterInteract()

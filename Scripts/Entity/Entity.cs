@@ -1,10 +1,25 @@
 using System;
-using System.Reflection.Metadata.Ecma335;
 using Godot;
 using Tachyogenesis.Types;
 
 namespace Tachyogenesis.Scripts.Entity;
 
+/**
+ *
+ * #### NOTICE FOR SETTING UP NEW ENTITIES ####
+ *
+ * Scene tree layout
+ *  --> copy exactly or call GetNode() for each changed element or the script doesn't work ;-;
+ *
+ * Entity Node
+ * |- [AnimatedSprite2D] Sprite
+ * \ All other nodes you might desire
+ * 
+ */
+
+/// <summary>
+/// The head class for all entities.
+/// </summary>
 public partial class Entity : CharacterBody2D
 {
     public bool Interactable { get; protected init; }
@@ -12,12 +27,12 @@ public partial class Entity : CharacterBody2D
 	public float MaxHealth { get; protected init; }
 	public bool Invincible { get; set; }
 	
-    // --- Nodes ---
-	public Controller controller;
-	public AnimatedSprite2D sprite;
-	public ShaderMaterial shaderMaterial;
+    // ----- Nodes -----
+	public Controller Controller { get; protected set; }
+	public AnimatedSprite2D Sprite { get; protected set; }
+    public ShaderMaterial ShaderMaterial { get; protected set; }
 
-    private bool outlineEnabled = true;
+    private bool _outlineEnabled = true;
 
     protected Entity()
 	{
@@ -29,11 +44,11 @@ public partial class Entity : CharacterBody2D
 	{
 		Health = MaxHealth;
 		
-		controller = GetNode<Controller>("/root/Controller");
+		Controller = GetNode<Controller>("/root/Controller");
 		if (Interactable) AddToGroup("Interactable");
-		sprite = GetNode<AnimatedSprite2D>("Sprite");
-		shaderMaterial = (ShaderMaterial)sprite.Material.Duplicate();
-		sprite.Material = shaderMaterial;
+		Sprite = GetNode<AnimatedSprite2D>("Sprite");
+		ShaderMaterial = (ShaderMaterial)Sprite.Material.Duplicate();
+		Sprite.Material = ShaderMaterial;
 		
 		SetOutline(false);
 	}
@@ -60,19 +75,17 @@ public partial class Entity : CharacterBody2D
     {
         var color = pColor ?? new Color(1, 1, 1, 1);
         
-        GD.Print(showHint);
-        
 		if (enabled && showHint && !HasNode("KeyHint"))
 		{
 			if (HasNode("KeyHint")) return;
 			
-			var instance = GD.Load<PackedScene>("res://Prefabs/KeyHint.tscn").Instantiate();
+			var instance = GD.Load<PackedScene>("res://Prefabs/UI/KeyHint.tscn").Instantiate();
 			instance.Name = "KeyHint";
 			var spriteNode = instance.GetNode<AnimatedSprite2D>("AnimatedSprite2D");
 			spriteNode.Scale = new Vector2(0.67f, 0.67f);
 			spriteNode.Position = spriteNode.Position with { Y = -32f };
-			spriteNode.Animation = KeyHint.InputToString[controller.InputMethod]; 
-			spriteNode.Frame = KeyHint.GetKey("interact", controller.InputMethod);
+			spriteNode.Animation = KeyHint.InputToString[Controller.InputMethod]; 
+			spriteNode.Frame = KeyHint.GetKey("interact", Controller.InputMethod);
 			AddChild(instance);
 		}
 
@@ -81,16 +94,15 @@ public partial class Entity : CharacterBody2D
 			GetNode<Node2D>("KeyHint").Free();
 		}
 		
-		if (outlineEnabled == enabled) return;
+		if (_outlineEnabled == enabled) return;
 
-		outlineEnabled = enabled;
+		_outlineEnabled = enabled;
 		try
 		{
             if (showBorder)
             {
-                GD.Print(color);
-                shaderMaterial.SetShaderParameter("enabled", enabled);
-                shaderMaterial.SetShaderParameter("outline_color", color);
+                ShaderMaterial.SetShaderParameter("enabled", enabled);
+                ShaderMaterial.SetShaderParameter("outline_color", color);
             }
 		}
 		catch (NullReferenceException)

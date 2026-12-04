@@ -6,19 +6,22 @@ using Tachyogenesis.Scripts.Entity.StaticInteractableObject;
 
 namespace Tachyogenesis.Data.Cutscenes.Facility;
 
-[Obsolete("Unused Script")]
+[Obsolete("Not used in game")]
 public class Facility0BotSequence : Cutscene
 {
     public override async Task Play(Node host)
     {
         if (host is not CutsceneInitiator cutscene)
-            throw new System.ArgumentException("TerminalSequence requires a CutsceneInitiator host.");
+        {
+            ErrorHelper.ThrowOnceInScene(Errors.InvalidCutsceneHost, customMessage: "Type Required: CutsceneInitiator");
+            return;
+        }
 
-        var dialog = cutscene.controller.Dialog;
+        var dialog = cutscene.Controller.Dialog;
         const string bot = "Solstice";
         string athena = "???";
         
-        cutscene.controller.Hud.Hide();
+        cutscene.Controller.Hud.Hide();
         dialog.Show();
 
         await dialog.Typewriter("Hello...?", athena);
@@ -161,7 +164,7 @@ public class Facility0BotSequence : Cutscene
         await dialog.WaitForKeypress();
         
         dialog.Hide();
-        cutscene.controller.Hud.Show();
+        cutscene.Controller.Hud.Show();
         cutscene.QueueFree();
     }
 }

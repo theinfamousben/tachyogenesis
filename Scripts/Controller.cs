@@ -21,18 +21,16 @@ public partial class Controller : Node2D
 	public double TimeScale
 	{
 		get => _timeScale;
-		set
-		{
-			_timeScale = Math.Clamp(value, -4D, 4D);
-		}
-	}
+		set => _timeScale = Math.Clamp(value, -4D, 4D);
+    }
 	public string CurrentMap { get; private set; }
-	public KeyHint.@Input InputMethod { get; set; }
+	public KeyHint.@Input InputMethod { get; private set; }
 
 	// ----- GAME BOOLS -----
 	public bool InCutscene { get; set; }
 	public bool InPauseMenu { get; private set; }
-	
+    
+    // ----- METHODS -----
 	public override void _Ready()
 	{
 		TimeScale = 1D;
@@ -40,7 +38,7 @@ public partial class Controller : Node2D
 		CurrentMap = $"{GetSceneFilePath().Split("/")[^2].ToLower()}_{GetSceneFilePath().Split("/")[^1].TrimSuffix(".tscn")}";
 		
 		// SET UP NODES
-		PauseMenu = GetNode<UI.PauseMenu>("CanvasLayer/PauseMenu");
+		PauseMenu = GetNode<PauseMenu>("CanvasLayer/PauseMenu");
 		Camera = GetNode<Camera2D>("Camera2D");
 		Dialog = GetNode<DialogBox>("CanvasLayer/DialogBox");
 		Hud = GetNode<Hud>("CanvasLayer/Hud");
@@ -53,7 +51,7 @@ public partial class Controller : Node2D
 		
 		Player.SetHealth(Player.MaxHealth);
 	}
-
+    
 	public override void _Process(double delta)
 	{
 		Elapsed += delta * Math.Sign(TimeScale);
@@ -86,7 +84,7 @@ public partial class Controller : Node2D
 			case InputEventJoypadButton:
 				InputMethod = Constants.IS_PLAYSTATION 
 					? KeyHint.@Input.PS 
-					:KeyHint.@Input.Xbox;
+					: KeyHint.@Input.Xbox;
 				break;
 			// Setting up PlayStation controllers requires knowing whether the connected controller *is* a PlayStation
 			// controller, so it's better to just ask in the beginning which symbols to use / explicitly set it to

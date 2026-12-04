@@ -1,7 +1,9 @@
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
-namespace Tachyogenesis.Scripts;
+
+namespace Tachyogenesis.Scripts.UI;
 
 public partial class DialogBox : Control
 {
@@ -32,9 +34,15 @@ public partial class DialogBox : Control
 	{
 		await WaitForSeconds(5f);
 		if (firstKeypressEvent) return;
-		dialogText.Text += "\n[font_size=16][i]Press Enter/E to continue.[/i][/font_size]";
+		dialogText.Text += "\n[font_size=16][i]Press Enter/E or Xbox Y or PlayStation Triangle to continue.[/i][/font_size]"; // Todo: add icons for key hints
 	}
 
+    /// <summary>
+    /// Types out a string like a Typewriter. 
+    /// </summary>
+    /// <param name="message">The message to type.</param>
+    /// <param name="author">The Author of the Message. Hides the Author tab if null.</param>
+    /// <param name="delta">The delay between each character.</param>
 	public async Task Typewriter(string message, string author = null, float delta = 0.05f)
 	{
 		typing = true;
@@ -90,4 +98,11 @@ public partial class DialogBox : Control
 	{
 		await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
 	}
+
+    /// <summary>
+    /// Encloses a message in BBCode tags to turn it into gray italics. Used for System Messages
+    /// </summary>
+    /// <param name="msg">The message to convert.</param>
+    public async Task SystemMessage(string msg)
+        => await Typewriter("[color][i]" + msg + "[/color][/i]");
 }

@@ -11,15 +11,14 @@ public partial class Door : StaticInteractableObject
 	[Export] public bool Closable { get; set; } = true;
 	
 	// --- Nodes ---
-	private AnimatedSprite2D sprite;
-	private CollisionShape2D collisionShape;
+	private CollisionShape2D _collisionShape;
 
 	public override void _Ready()
 	{
         base._Ready();
         
-		sprite = GetNode<AnimatedSprite2D>("Sprite");
-		collisionShape = GetNode<CollisionShape2D>("CollisionShape2D");
+		// sprite = GetNode<AnimatedSprite2D>("Sprite");
+		_collisionShape = GetNode<CollisionShape2D>("CollisionShape2D");
 
 		// Set up Door State
 		if (IsOpen) 
@@ -46,14 +45,14 @@ public partial class Door : StaticInteractableObject
 
 	public void Open()
 	{
-		sprite.Frame = (int)DoorState.Open;
-		collisionShape.Disabled = true;
+		Sprite.Frame = (int)DoorState.Open;
+		_collisionShape.Disabled = true;
 	}
 
 	public void Close()
 	{
-		sprite.Frame = (int)DoorState.Closed;
-		collisionShape.Disabled = false;
+		Sprite.Frame = (int)DoorState.Closed;
+		_collisionShape.Disabled = false;
 	}
 	
 	public enum DoorType

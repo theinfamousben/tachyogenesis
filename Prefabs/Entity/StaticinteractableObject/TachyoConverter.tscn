@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://cj6tp1umpc3x"]
+
+[ext_resource type="Script" uid="uid://bhjkyt3rpbame" path="res://Scripts/Map/Facility/0/TachyoConverterItem.cs" id="1_yotp3"]
+[ext_resource type="Material" uid="uid://dj3n4oce3d5hg" path="res://Resources/Shaders/Outline.tres" id="2_vbu12"]
+[ext_resource type="Texture2D" uid="uid://d1jne4bf8ixog" path="res://Media/Images/Unsorted/tachyo_converter.png" id="3_yotp3"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_a1n5f"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_yotp3")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="StaticInteractableObject" type="CharacterBody2D" unique_id=167602863]
+script = ExtResource("1_yotp3")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1413788244]
+texture_filter = 1
+material = ExtResource("2_vbu12")
+scale = Vector2(0.25, 0.25)
+sprite_frames = SubResource("SpriteFrames_a1n5f")

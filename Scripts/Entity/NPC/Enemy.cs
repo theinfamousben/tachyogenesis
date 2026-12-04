@@ -32,33 +32,33 @@ public partial class Enemy : NPC
 
 	public override void _Process(double delta)
 	{
-		if (controller?.TimeScale > 0)
+		if (Controller?.TimeScale > 0)
 		{
-			coordHist.Add(new CoordinatePair(Position.X, Position.Y, controller.Elapsed));
+			coordHist.Add(new CoordinatePair(Position.X, Position.Y, Controller.Elapsed));
 		}
 	}
 
 	public override void _PhysicsProcess(double delta)
 	{
-		if (controller?.Player == null || controller.InCutscene || Mathf.IsZeroApprox(controller.TimeScale))
+		if (Controller?.Player == null || Controller.InCutscene || Mathf.IsZeroApprox(Controller.TimeScale))
 		{
 			HasTarget = false;
 			return;
 		}
 
-		if (controller.TimeScale < 0)
+		if (Controller.TimeScale < 0)
 		{
 			HasTarget = false;
-			var snapshot = coordHist.GetLatestAtOrBefore(controller.Elapsed);
+			var snapshot = coordHist.GetLatestAtOrBefore(Controller.Elapsed);
 			if (snapshot is not { } position) return;
 
 			Position = new Vector2(position.x, position.y);
-			coordHist.RemoveAfter(controller.Elapsed);
+			coordHist.RemoveAfter(Controller.Elapsed);
 			return;
 		}
 
 		var physicsDelta = (float)delta;
-		Velocity += GetGravity() * physicsDelta * (float)controller.TimeScale;
+		Velocity += GetGravity() * physicsDelta * (float)Controller.TimeScale;
 		attackTimer = Mathf.Max(0.0f, (float)(attackTimer - delta));
 		ScoutPlayer();
 
@@ -69,12 +69,12 @@ public partial class Enemy : NPC
 		else
 		{
 			Velocity = new Vector2(
-				Mathf.MoveToward(Velocity.X, 0.0f, MoveSpeed * physicsDelta * (float)controller.TimeScale),
+				Mathf.MoveToward(Velocity.X, 0.0f, MoveSpeed * physicsDelta * (float)Controller.TimeScale),
 				Velocity.Y);
 		}
 
 		if (HasTarget &&
-			GlobalPosition.DistanceTo(controller.Player.GlobalPosition) <= AttackRange &&
+			GlobalPosition.DistanceTo(Controller.Player.GlobalPosition) <= AttackRange &&
 			attackTimer <= 0.0)
 		{
 			Attack();
@@ -86,7 +86,7 @@ public partial class Enemy : NPC
 
 	protected virtual void ScoutPlayer()
 	{
-		HasTarget = GlobalPosition.DistanceTo(controller.Player.GlobalPosition) <=
+		HasTarget = GlobalPosition.DistanceTo(Controller.Player.GlobalPosition) <=
 					Mathf.Max(0.0f, DetectionRange);
 	}
 
@@ -94,7 +94,7 @@ public partial class Enemy : NPC
 	{
 		if (!HasTarget) return;
 
-		var playerPosition = controller.Player.GlobalPosition;
+		var playerPosition = Controller.Player.GlobalPosition;
 		if (GlobalPosition.DistanceTo(playerPosition) > AttackRange)
 		{
 			Velocity = new Vector2(
@@ -112,6 +112,6 @@ public partial class Enemy : NPC
 
 	protected virtual void Attack()
 	{
-		controller.Player.TakeDamage(AttackDmg);
+		Controller.Player.TakeDamage(AttackDmg);
 	}
 }

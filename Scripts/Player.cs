@@ -47,6 +47,9 @@ public partial class Player : CharacterBody2D
 	private bool _slowdownHeld;
 	private bool _speedupHeld;
 	// you'd think this is easy
+    
+    // ----- MISC -----
+    public Inventory inventory = new();
 
 	/*
 	 * #######
@@ -259,14 +262,12 @@ public partial class Player : CharacterBody2D
 
 	private List<Entity.Entity> GetInteractables()
 	{
-		List<Entity.Entity> targets = [];
+		List<Entity.Entity> targets =
+        [
+            .. GetTree().GetNodesInGroup("Interactable").Cast<Entity.Entity>()
+        ];
 
-		foreach (Entity.Entity e in GetTree().GetNodesInGroup("Interactable"))
-		{
-			targets.Add(e);
-		}
-
-		return targets;
+        return targets;
 	}
 
 	private List<Enemy> GetEnemies()
@@ -317,7 +318,7 @@ public partial class Player : CharacterBody2D
 		var closest = GetClosestTarget(targets);
 		if (IsWithinReach(closest))
         { 
-            if (closest is Door { Locked: true } || !closest.Interactable)
+            if (closest is Door { Locked: true } || closest is Door { Closable: false, IsOpen: true } || !closest.Interactable)
             {
                 closest.SetOutline(true, pColor: Colors.Gray, showHint: false);
             }
@@ -394,4 +395,8 @@ public partial class Player : CharacterBody2D
 	{
 		return BaseAttack;
 	}
+
+    public void UseItem()
+    {
+    }
 }

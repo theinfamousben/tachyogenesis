@@ -5,11 +5,11 @@ namespace Tachyogenesis.Scripts;
 
 public partial class Intro : Node2D
 {
-    public DialogBox Dialog { get; private set; }
+    public UI.DialogBox Dialog { get; private set; }
     
     public override void _Ready()
     {
-        Dialog = GetNode<DialogBox>("DialogBox");
+        Dialog = GetNode<UI.DialogBox>("DialogBox");
 
         PlayIntroSequence();
     }

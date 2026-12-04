@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dk527ixr0erx3"]
 
-[ext_resource type="PackedScene" uid="uid://dn26sfqwipiba" path="res://Prefabs/DialogBox.tscn" id="1_3edat"]
+[ext_resource type="PackedScene" uid="uid://dn26sfqwipiba" path="res://Prefabs/UI/DialogBox.tscn" id="1_3edat"]
 [ext_resource type="Script" uid="uid://cjwpld46p2x1f" path="res://Scripts/Intro.cs" id="1_rrrc0"]
 
 [node name="Intro" type="Node2D" unique_id=637030516]

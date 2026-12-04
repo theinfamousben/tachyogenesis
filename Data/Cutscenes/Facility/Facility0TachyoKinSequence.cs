@@ -12,19 +12,38 @@ public class Facility0TachyoKinSequence : Cutscene
     {
         if (host is not CutsceneInitiator cutscene)
         {
-            ErrorHelper.Throw(Errors.InvalidCutsceneHost);
+            ErrorHelper.Throw(
+                Errors.InvalidCutsceneHost, 
+                customMessage: "Type Required: Scripts.Entity.StaticInteractableObject.CutsceneInitiator");
             return;
         }
 
-        var dialog = cutscene.controller.Dialog;
+        var dialog = cutscene.Controller.Dialog;
         
-        cutscene.controller.Hud.Hide();
+        cutscene.Controller.Hud.Hide();
         dialog.Show();
 
-        await dialog.Typewriter("[color=gray][i]You pick up a weird-looking device.[/i][/color]");
+        await dialog.SystemMessage("You pick up a weird-looking device.");
+        await dialog.WaitForKeypress();
+
+        await dialog.Typewriter("Hmm.. What's this?", "???");
+        await dialog.WaitForKeypress();
+
+        await dialog.SystemMessage(
+            "This is a Tachyokinetic converter. It can be used to manipulate relative time scale, while preserving the user's temporal inertia.");
         await dialog.WaitForKeypress();
         
+        await dialog.SystemMessage("Hold down L / Right Stick down to slow down time.");
+        await dialog.WaitForKeypress();
+
+        await dialog.SystemMessage("Hold P / Right Stick up to accelerate time.");
+        await dialog.WaitForKeypress();
+
+        cutscene.GetNode<Door>("../Door1").Open();
+        
         dialog.Hide();
-        cutscene.controller.Hud.Show();
+        cutscene.Controller.Hud.Show();
+
+        cutscene.QueueFree();
     }
 }

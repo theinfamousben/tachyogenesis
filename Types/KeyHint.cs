@@ -15,7 +15,7 @@ public static class KeyHint
         _ => 0
     };
 
-    public static int GetKey(string key, @Input input) => GetKey(key, InputToString[input]);
+    public static int GetKey(string key, Input input) => GetKey(key, InputToString[input]);
     
     public static Dictionary<string, PC> PCKeyHint = new()
     {
@@ -33,11 +33,11 @@ public static class KeyHint
         { "interact", Xbox.KeyY },
     };
 
-    public static Dictionary<@Input, string> InputToString = new()
+    public static Dictionary<Input, string> InputToString = new()
     {
-        { @Input.PC, "pc" },
-        { @Input.PS, "ps" },
-        { @Input.Xbox, "xbox" }
+        { Input.PC, "pc" },
+        { Input.PS, "ps" },
+        { Input.Xbox, "xbox" }
     };
     
     public enum PC
@@ -93,7 +93,7 @@ public static class KeyHint
         KeyY = 4,
     }
 
-    public enum @Input
+    public enum Input
     {
         PC,
         PS,
