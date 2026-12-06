@@ -2,39 +2,39 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using Tachyogenesis.Types;
 
 namespace Tachyogenesis.Scripts.UI;
 
 public partial class DialogBox : Control
 {
-	[Signal] public delegate void KeypressEventHandler();
-	private bool typing;
-	private bool firstKeypressEvent;
-	private RichTextLabel dialogText;
-	private RichTextLabel authorText;
-	private ColorRect authorContainer;
+    private bool _typing;
+	private bool _firstKeypressEvent;
+	private RichTextLabel _dialogText;
+	private RichTextLabel _authorText;
+	private ColorRect _authorContainer;
 	private const float FastForwardMultiplier = 4.0f;
-	private bool fastForward;
+	private bool _fastForward;
+    private GameManager _gameManager;
 
 	public override void _Ready()
 	{
-		dialogText = GetNode<RichTextLabel>("Message");
-		authorText = GetNode<RichTextLabel>("AuthorContainer/Author");
-		authorContainer = GetNode<ColorRect>("AuthorContainer");
+		_dialogText = GetNode<RichTextLabel>("Message");
+		_authorText = GetNode<RichTextLabel>("AuthorContainer/Author");
+		_authorContainer = GetNode<ColorRect>("AuthorContainer");
+        _gameManager = GetNode<GameManager>("/root/GameManager");
 
 		Hide();
-		authorContainer.Hide();
-		dialogText.Text = "";
-		Keypress += AttemptSkip;
-	}
-
-	public async Task WaitForKeypress() => await ToSignal(this, SignalName.Keypress);
+		_authorContainer.Hide();
+		_dialogText.Text = "";
+        _gameManager.InteractKeyPressed += AttemptSkip;
+    }
 
 	public async void StartHintTimer()
 	{
-		await WaitForSeconds(5f);
-		if (firstKeypressEvent) return;
-		dialogText.Text += "\n[font_size=16][i]Press Enter/E or Xbox Y or PlayStation Triangle to continue.[/i][/font_size]"; // Todo: add icons for key hints
+		await _gameManager.WaitForSeconds(5f);
+		if (_firstKeypressEvent) return;
+		_dialogText.Text += $"\n[font_size=16][i]Press {_gameManager.InteractKeyBBCode()} to continue.[/i][/font_size]"; // Todo: add icons for key hints
 	}
 
     /// <summary>
@@ -45,64 +45,54 @@ public partial class DialogBox : Control
     /// <param name="delta">The delay between each character.</param>
 	public async Task Typewriter(string message, string author = null, float delta = 0.05f)
 	{
-		typing = true;
-		dialogText.VisibleCharacters = 0;
-		dialogText.Text = message;
+		_typing = true;
+		_dialogText.VisibleCharacters = 0;
+		_dialogText.Text = message;
 
 		if (author == null)
 		{
-			authorContainer.Hide();
+			_authorContainer.Hide();
 		}
 		else
 		{
-			authorText.Text = author;
-			authorContainer.Show();
+			_authorText.Text = author;
+			_authorContainer.Show();
 		}
 
 		for (int i = 0; i < message.Length; i++)
 		{
-			if (!typing) break;
-			dialogText.VisibleCharacters = i + 1;
+			if (!_typing) break;
+			_dialogText.VisibleCharacters = i + 1;
 			float time = new[] {".", ";", "-", "!", "?"}.Contains(message[i].ToString()) 
 				? delta * 3 
 				: delta ;
-			await WaitForSeconds(time / (fastForward ? FastForwardMultiplier : 1));
+			await _gameManager.WaitForSeconds(time / (_fastForward ? FastForwardMultiplier : 1));
 		}
 
-		dialogText.VisibleCharacters = -1;
-		typing = false;
+		_dialogText.VisibleCharacters = -1;
+		_typing = false;
 	}
 
 	public void MarkFirstKeypressHandled()
 	{
-		firstKeypressEvent = true;
+		_firstKeypressEvent = true;
 	}
 
 	private void AttemptSkip()
 	{
-		if (typing) typing = false;
+		if (_typing) _typing = false;
 	}
 
 	public override void _UnhandledInput(InputEvent @event)
 	{
-		if (@event.IsActionPressed("interact"))
-		{
-			EmitSignal(SignalName.Keypress);
-		}
-
-		if (@event.IsActionPressed("exit")) fastForward = true;
-		if (@event.IsActionReleased("exit")) fastForward = false;
+		if (@event.IsActionPressed("exit")) _fastForward = true;
+		if (@event.IsActionReleased("exit")) _fastForward = false;
 	}
-
-	public async Task WaitForSeconds(float seconds)
-	{
-		await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
-	}
-
+    
     /// <summary>
     /// Encloses a message in BBCode tags to turn it into gray italics. Used for System Messages
     /// </summary>
     /// <param name="msg">The message to convert.</param>
     public async Task SystemMessage(string msg)
-        => await Typewriter("[color][i]" + msg + "[/color][/i]");
+        => await Typewriter("[color=gray][i]" + msg + "[/i][/color]");
 }

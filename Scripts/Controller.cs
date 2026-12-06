@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 using Tachyogenesis.Data;
 using Tachyogenesis.Scripts.UI;
@@ -14,21 +15,33 @@ public partial class Controller : Node2D
 	public Hud Hud { get; private set; }
 	public Player Player { get; private set; }
 	public PauseMenu PauseMenu { get; private set; }
+    public GameManager GameManager { get; private set; }
 	
 	// ----- RANDOM VARS -----
 	public double Elapsed { get; private set; }
 	private double _timeScale;
-	public double TimeScale
+    public double TimeScale
 	{
 		get => _timeScale;
 		set => _timeScale = Math.Clamp(value, -4D, 4D);
     }
+    public float FTimeScale // i don't wanna cast to float every time ok
+    {
+        get => (float)TimeScale;
+        set => TimeScale = value;
+    }
 	public string CurrentMap { get; private set; }
-	public KeyHint.@Input InputMethod { get; private set; }
+    public CallOnLoad CallOnLoad { get; init; }
 
 	// ----- GAME BOOLS -----
 	public bool InCutscene { get; set; }
 	public bool InPauseMenu { get; private set; }
+    
+    // ----- CONSTRUCTOR -----
+    public Controller()
+    {
+        CallOnLoad = new CallOnLoad(this);
+    }
     
     // ----- METHODS -----
 	public override void _Ready()
@@ -43,10 +56,23 @@ public partial class Controller : Node2D
 		Dialog = GetNode<DialogBox>("CanvasLayer/DialogBox");
 		Hud = GetNode<Hud>("CanvasLayer/Hud");
 		Player = GetNode<Player>("Player");
-
+        GameManager = GetNode<GameManager>("/root/GameManager");
+        
+        // ADD SIGNALS
 		Player.HealthChanged += _ => Hud.UpdateHealth(Player.Health);
 		
+        //
+        GetNode<CanvasLayer>("CanvasLayer").Show();
 		Dialog.Hide();
+        try
+        {
+            CallOnLoad.levels[CurrentMap].Invoke();
+        }
+        catch (KeyNotFoundException e)
+        {
+            ErrorHelper.WarnOnceInScene(Errors.OnLoadMethodNotDeclared, this.ToString(), $"Map: {CurrentMap}");
+        }
+        
 		ResumeGame(); // call to hide Pause Menu
 		
 		Player.SetHealth(Player.MaxHealth);
@@ -70,26 +96,20 @@ public partial class Controller : Node2D
 		PauseMenu.Hide();
 		Engine.SetTimeScale(1);
 	}
+
+    public void SetLevel()
+    {
+        
+    }
+
+    public void StorePlayerState()
+    {
+        
+    }
 	
 	// UI actions that are global to the scene should be handled here!!!
 	public override void _Input(InputEvent @event)
 	{
-		switch (@event)
-		{
-			case InputEventMouse:
-			case InputEventKey:
-				InputMethod = KeyHint.@Input.PC;
-				break;
-			case InputEventJoypadMotion:
-			case InputEventJoypadButton:
-				InputMethod = Constants.IS_PLAYSTATION 
-					? KeyHint.@Input.PS 
-					: KeyHint.@Input.Xbox;
-				break;
-			// Setting up PlayStation controllers requires knowing whether the connected controller *is* a PlayStation
-			// controller, so it's better to just ask in the beginning which symbols to use / explicitly set it to
-			// PlayStation in the PlayStation version via Constants
-		}
 		
 		if (@event.IsActionPressed("quit"))
 		{

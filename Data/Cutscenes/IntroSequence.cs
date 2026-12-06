@@ -14,28 +14,29 @@ public class IntroSequence : Cutscene
         }
 
         var dialog = intro.Dialog;
+        var gameManager = intro.GetNode<GameManager>("/root/GameManager");
 
-        await dialog.WaitForSeconds(1f);
+        await gameManager.WaitForSeconds(1f);
         dialog.Show();
-        await dialog.WaitForSeconds(0.5f);
+        await gameManager.WaitForSeconds(0.5f);
 
         await dialog.Typewriter("[i][color=gray]You drowsily open your eyes.[/color][/i]");
         dialog.StartHintTimer();
-        await dialog.WaitForKeypress();
+        await gameManager.WaitForKeypress();
         dialog.MarkFirstKeypressHandled();
 
         await dialog.Typewriter("[i]... What is this place?[/i]", "???");
-        await dialog.WaitForKeypress();
+        await gameManager.WaitForKeypress();
 
         await dialog.Typewriter(
             "[i][color=gray]The cryogenic hibernation pod from which you emerged let out a tired beep and whirred into standby.[/color][/i]");
-        await dialog.WaitForKeypress();
+        await gameManager.WaitForKeypress();
 
-        await dialog.Typewriter("...", "???", 0.33f);
-        await dialog.WaitForKeypress();
+        await dialog.Typewriter("...", "???", 1/6f);
+        await gameManager.WaitForKeypress();
 
         await dialog.Typewriter("[i][color=gray]You look around, nervous and confused.[/color][/i]");
-        await dialog.WaitForKeypress();
+        await gameManager.WaitForKeypress();
 
         intro.FinishCutscene();
     }

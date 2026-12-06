@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using Godot;
 
 namespace Tachyogenesis.Scripts.Entity.StaticInteractableObject;
@@ -9,15 +11,27 @@ public partial class Door : StaticInteractableObject
 	[Export] public bool Locked { get; set; } = false;
 	[Export] public bool IsOpen { get; set; } = false;
 	[Export] public bool Closable { get; set; } = true;
+    [Export] public DoorSkin DoorSkin { get; set; } = DoorSkin.Facility;
+    
+    protected DoorType DoorType { get; init; } = DoorType.Default;
 	
 	// --- Nodes ---
 	private CollisionShape2D _collisionShape;
 
-	public override void _Ready()
-	{
+    public Dictionary<(DoorSkin skin, DoorType type, bool open), int> SpriteFrameFromDoor = new()
+    {
+        { (DoorSkin.Facility, DoorType.Default, false), 0 },
+        { (DoorSkin.Facility, DoorType.Default, true), 1 },
+        { (DoorSkin.Facility, DoorType.Inset, false), 3 },
+        { (DoorSkin.Facility, DoorType.Inset, true), 3 },
+    };
+
+    public override void _Ready()
+    {
         base._Ready();
         
 		// sprite = GetNode<AnimatedSprite2D>("Sprite");
+        Sprite.Animation = "default";
 		_collisionShape = GetNode<CollisionShape2D>("CollisionShape2D");
 
 		// Set up Door State
@@ -44,25 +58,30 @@ public partial class Door : StaticInteractableObject
 	}
 
 	public void Open()
-	{
-		Sprite.Frame = (int)DoorState.Open;
-		_collisionShape.Disabled = true;
+    {
+        Sprite.Frame = SpriteFrameFromDoor[(DoorSkin, DoorType, true)];
+        SetCollision(false);
 	}
 
 	public void Close()
-	{
-		Sprite.Frame = (int)DoorState.Closed;
-		_collisionShape.Disabled = false;
-	}
-	
-	public enum DoorType
-	{
-		
+    {
+        Sprite.Frame = SpriteFrameFromDoor[(DoorSkin, DoorType, false)];
+        SetCollision(true);
 	}
 
-	public enum DoorState
-	{
-		Closed,
-		Open
-	}
+    public void SetCollision(bool enabled)
+    {
+        if (DoorType == DoorType.Default) _collisionShape.Disabled = !enabled;
+    }
+}
+
+public enum DoorType
+{
+    Default,
+    Inset
+}
+
+public enum DoorSkin
+{
+    Facility
 }

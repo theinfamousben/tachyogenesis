@@ -19,6 +19,7 @@ config/icon="uid://cmaou1orm3lt2"
 [autoload]
 
 ErrorHelper="*uid://dtfpoinrn62q7"
+GameManager="*uid://cbux3fkh1dj8u"
 
 [display]
 

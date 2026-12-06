@@ -17,16 +17,20 @@ public partial class ErrorHelper : Node
 		}
 	}
 	
+	public static Error GetError(Errors e) => Errors.Find(error => error.errorEnum == e);
+	
 	private static readonly List<Error> Errors = 
 	[
 		// --- MISC ---
 		new("Camera Clamps Not Set", Scripts.Errors.CameraClampsNotSet),
 		new("Outline Material Not Set", Scripts.Errors.OutlineMaterialNotSet),
+		new("On-Load Method not declared", Scripts.Errors.OnLoadMethodNotDeclared),
 		
 		// --- CUTSCENES ---
 		new("Invalid Cutscene Host", Scripts.Errors.InvalidCutsceneHost),
 	];
 	
+	// ----- ERRORS -----
 	public static void ThrowOnce(Error e, string caller = NotSetPlaceholder, string customMessage = null)
 	{
 		if (e.thrown) return;
@@ -47,7 +51,7 @@ public partial class ErrorHelper : Node
 
 	public static void Throw(Error e, string caller = NotSetPlaceholder, string customMessage = null)
 	{
-		GD.PrintErr($"{caller}: {e.msg}\n{customMessage}");
+		GD.PushError($"{caller}: {e.msg}{(customMessage != null ? " -- " : "")}{customMessage}");
 		e.thrown = true;
 		e.thrownInScene = true;
 	}
@@ -55,7 +59,35 @@ public partial class ErrorHelper : Node
 	public static void Throw(Errors errorEnum, string caller = NotSetPlaceholder, string customMessage = null) 
 		=> Throw(GetError(errorEnum), caller, customMessage);
 
-	public static Error GetError(Errors e) => Errors.Find(error => error.errorEnum == e);
+	// ----- WARNINGS -----
+
+	public static void WarnOnce(Error e, string caller = NotSetPlaceholder, string customMessage = null)
+	{
+		if (e.thrown) return;
+		Warn(e, caller, customMessage);
+	}
+	
+	public static void WarnOnce(Errors errorEnum, string caller = NotSetPlaceholder, string customMessage = null)
+		=> WarnOnce(GetError(errorEnum), caller, customMessage);
+	
+	public static void WarnOnceInScene(Error e, string caller = NotSetPlaceholder, string customMessage = null)
+	{
+		if (e.thrownInScene) return;
+		Warn(e, caller, customMessage);
+	}
+
+	public static void WarnOnceInScene(Errors errorEnum, string caller = NotSetPlaceholder, string customMessage = null)
+		=> WarnOnceInScene(GetError(errorEnum), caller, customMessage);
+	
+	public static void Warn(Error e, string caller = NotSetPlaceholder, string customMessage = null)
+	{
+		GD.PushWarning($"{caller}: {e.msg}{(customMessage != null ? "\n" : "")}{customMessage}");
+		e.thrown = true;
+		e.thrownInScene = true;
+	}
+
+	public static void Warn(Errors errorEnum, string caller = NotSetPlaceholder, string customMessage = null)
+		=> Warn(GetError(errorEnum), caller, customMessage);
 }
 
 public class Error
@@ -83,6 +115,7 @@ public enum Errors
 	// --- MISC ---
 	CameraClampsNotSet,
 	OutlineMaterialNotSet,
+	OnLoadMethodNotDeclared,
 	
 	// --- CUTSCENES ---
 	InvalidCutsceneHost,

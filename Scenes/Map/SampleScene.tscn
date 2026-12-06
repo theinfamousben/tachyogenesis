@@ -34,6 +34,7 @@ offset_bottom = 448.0
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1921461365]
 scale = Vector2(0.25, 0.25)
+zoom = Vector2(2, 2)
 
 [node name="Player" parent="." unique_id=1465626810 instance=ExtResource("2_d8xt5")]
 

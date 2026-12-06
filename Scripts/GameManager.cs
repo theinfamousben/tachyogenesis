@@ -1,0 +1,74 @@
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using Tachyogenesis.Data;
+using Tachyogenesis.Types;
+
+namespace Tachyogenesis.Scripts;
+
+public sealed partial class GameManager : Node
+{
+    [Signal] public delegate void InteractKeyPressedEventHandler();
+    private PlayerState _playerState;
+    public KeyHint.@Input InputMethod { get; private set; }
+    
+    public async Task WaitForKeypress(string[] keys = null)
+    {
+        // keys keys keys o algo (im sorry)
+        keys ??= ["interact"];
+        while (!keys.Any(k => Input.IsActionJustPressed(k)))
+        {
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+    }
+
+    public async Task WaitForKeypress(string key) => await WaitForKeypress([key]);
+    
+	public async Task WaitForSeconds(float seconds) 
+        => await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
+
+
+    public void SetPlayerState(PlayerState state) => _playerState = state;
+    public PlayerState GetPlayerState() => _playerState;
+
+    public override void _Input(InputEvent @event)
+    {
+        if(@event.IsActionPressed("interact")) EmitSignalInteractKeyPressed();
+        
+        switch (@event)
+        {
+            case InputEventMouse:
+            case InputEventKey:
+                InputMethod = KeyHint.@Input.PC;
+                break;
+            case InputEventJoypadMotion:
+            case InputEventJoypadButton:
+                InputMethod = Constants.IS_PLAYSTATION 
+                    ? KeyHint.@Input.PS 
+                    : KeyHint.@Input.Xbox;
+                break;
+            // Setting up PlayStation controllers requires knowing whether the connected controller *is* a PlayStation
+            // controller, so it's better to just ask in the beginning which symbols to use / explicitly set it to
+            // PlayStation in the PlayStation version via Constants
+        }
+    }
+    
+    
+    public string DirKeysBBCode() => InputMethod switch
+    {
+        KeyHint.Input.PC => "[img=32x32 region=32,0,32,32]res://Media/Images/UI/keyhint_pc.png[/img]/[img=32x32 region=128,0,32,32]res://Media/Images/UI/keyhint_pc.png[/img]",
+        KeyHint.Input.Xbox => "[ICON NOT IMPLEMENTED]",
+        KeyHint.Input.PS => "[ICON NOT IMPLEMENTED]",
+        // TODO: Implement icons
+        _ => throw new ArgumentOutOfRangeException()
+    };
+    
+    public string InteractKeyBBCode() => InputMethod switch
+    {
+        KeyHint.Input.PC => "[img=32x32 region=0,160,32,32]res://Media/Images/UI/keyhint_pc.png[/img]",
+        KeyHint.Input.Xbox => "[ICON NOT IMPLEMENTED]",
+        KeyHint.Input.PS => "[ICON NOT IMPLEMENTED]",
+        _ => throw new ArgumentOutOfRangeException()
+    };
+}

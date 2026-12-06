@@ -4,35 +4,35 @@ namespace Tachyogenesis.Scripts.UI;
 
 public partial class TitleScreen : Control
 {
-	private Button continueButton;
-	private Button newGameButton;
-	private Button loadGameButton;
-	private Button settingsButton;
-	private Button quitButton;
+	private Button _continueButton;
+	private Button _newGameButton;
+	private Button _loadGameButton;
+	private Button _settingsButton;
+	private Button _quitButton;
 	
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
-		continueButton = GetNode<Button>("ContinueGameButton");
-		newGameButton = GetNode<Button>("NewGameButton");
-		loadGameButton = GetNode<Button>("LoadGameButton");
-		settingsButton = GetNode<Button>("SettingsButton");
-		quitButton = GetNode<Button>("SettingsButton");
+		_continueButton = GetNode<Button>("ContinueGameButton");
+		_newGameButton = GetNode<Button>("NewGameButton");
+		_loadGameButton = GetNode<Button>("LoadGameButton");
+		_settingsButton = GetNode<Button>("SettingsButton");
+		_quitButton = GetNode<Button>("SettingsButton");
 	}
 
 	private void _OnContinueGame()
 	{
-		continueButton.Text = "under construction";
+		_continueButton.Text = "under construction";
 	}
 
 	private void _OnLoadGame()
 	{
-		loadGameButton.Text = "under construction";
+		_loadGameButton.Text = "under construction";
 	}
 
 	private void _OnSettings()
 	{
-		settingsButton.Text = "under construction";
+		_settingsButton.Text = "under construction";
 	}
 
 	private void _OnQuit()

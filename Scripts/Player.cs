@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using Godot.Collections;
 using Tachyogenesis.Data;
 using Tachyogenesis.Scripts.Entity.NPC;
 using Tachyogenesis.Scripts.Entity.StaticInteractableObject;
@@ -26,17 +25,28 @@ public partial class Player : CharacterBody2D
 	
 	// ----- MOVEMENT -----
 	public float Speed { get; private set; } = 300.0f;
-	public float JumpVelocity { get; private set; }= -400.0f;
+	public float JumpVelocity { get; private set; } = -400.0f;
 	private Vector2 _direction = new(1, 0);
 	private Vector2 _reach = new(100, 0);
 	private Vector2 _origin;
 	private CoordHist _coordHist;
+    public bool MovementBlocked { get; set; } = false;
 	
 	// ----- COMBAT -----
 	public float Health { get; private set; }
-	public float MaxHealth { get; private set; } = 100f;
+	public float MaxHealth { get; private init; } = 100f;
 	public float BaseAttack { get; private set; } = 25;
 	public float Pierce { get; private set; } = 1;
+    private float _humanity;
+    public float Humanity
+    {
+        get => _humanity;
+        set => _humanity = Math.Clamp(value, 0, MaxHumanity);
+    }
+    public float MaxHumanity { get; private init; } = 50f;
+    public const float HUMANITY_LOSS_CONSTANT = 1f;
+    public float zeroHumanityHealthTimer;
+    public bool Dead { get; private set; } = false;
 	
 	// ----- TIME MANIPULATION ----
 	private const float TimeScaleSnapZone = 0.25f;
@@ -65,14 +75,18 @@ public partial class Player : CharacterBody2D
 		_origin = Position;
 		_coordHist = new CoordHist(_origin);
 		Health = MaxHealth; // in case controller isn't called for some reason
-	}
+        Humanity = MaxHumanity;
+    }
 
 	public override void _Process(double delta)
-	{
+    {
+        zeroHumanityHealthTimer += (float)delta;
+        
 		UpdateTimeScale(delta);
 		ProcessCameraMovement();
 		UpdateTargetOutline();
 		UpdateDirection();
+        UpdateHumanity((float)delta);
 	}
 
 	public override void _PhysicsProcess(double delta)
@@ -178,7 +192,7 @@ public partial class Player : CharacterBody2D
 
 	private bool CanMove()
 	{
-		return !_controller.InCutscene;
+		return !( MovementBlocked || Dead);
 	}
 	
 	private void ProcessCameraMovement()
@@ -190,7 +204,7 @@ public partial class Player : CharacterBody2D
 		}
 		catch (KeyNotFoundException)
 		{
-			ErrorHelper.ThrowOnceInScene(Errors.CameraClampsNotSet, this.ToString());
+			ErrorHelper.WarnOnceInScene(Errors.CameraClampsNotSet, this.ToString());
 			clamps = new CoordinateRange();
 		}
 
@@ -250,13 +264,8 @@ public partial class Player : CharacterBody2D
 
 		return targetsWithinReach;
 	}
-
-	///<summary>
-	/// Checks if the object is in reach, and if the player is looking at the object.
-	/// As the direction the player is looking is either positive or negative, and so is the difference of
-	/// the two positions; one can conclude that the player is looking at the object if the direction
-	/// multiplied by the distance to the object is positive.
-	/// </summary>
+    
+    // holy yap
 	private bool IsWithinReach(Node2D target) => Mathf.Abs(target.Position.X - Position.X) <= _reach.X &&
 												 (target.Position.X - Position.X) * _direction.X >= 0;
 
@@ -343,8 +352,8 @@ public partial class Player : CharacterBody2D
 	}
 
 	private void UpdateTimeScale(double delta)
-	{
-		float t = 1 - Mathf.Exp(-2 * (float)delta);
+    {
+		float t = 1 - Mathf.Exp(-1.5f * (float)delta);
 		_controller.TimeScale += (_timeScaleTarget - _controller.TimeScale) * t;
 
 		if ((_slowdownHeld || _speedupHeld) &&
@@ -354,6 +363,22 @@ public partial class Player : CharacterBody2D
 			_heldTimeScaleTargetReached = true;
 		}
 	}
+
+    private void UpdateHumanity(float delta)
+    {
+        if (_controller.TimeScale < 1)
+            Humanity -= Math.Abs(1 - _controller.FTimeScale) * delta * HUMANITY_LOSS_CONSTANT;
+        else
+            Humanity += delta;
+
+        if (Humanity == MaxHumanity) zeroHumanityHealthTimer = 0;
+
+        if (_humanity <= 0 && zeroHumanityHealthTimer >= 1) // cooldown
+        {
+            TakeDamage(1f);
+            zeroHumanityHealthTimer = 0;
+        }
+    }
 
 	public void SetHealth(float health, bool broadcast = true)
 	{

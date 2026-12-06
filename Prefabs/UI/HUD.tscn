@@ -469,14 +469,15 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_exsb8")
 
-[node name="HealthIcon" type="AnimatedSprite2D" parent="." unique_id=484871280]
+[node name="Health" type="Node2D" parent="." unique_id=797476217]
+
+[node name="HealthIcon" type="AnimatedSprite2D" parent="Health" unique_id=484871280]
 texture_filter = 1
 position = Vector2(39.999996, 624)
 scale = Vector2(1.25, 1.25)
 sprite_frames = SubResource("SpriteFrames_ega07")
 
-[node name="Health" type="RichTextLabel" parent="." unique_id=1780648883]
-layout_mode = 0
+[node name="HealthText" type="RichTextLabel" parent="Health" unique_id=1780648883]
 offset_left = 64.0
 offset_top = 600.0
 offset_right = 144.0
@@ -486,15 +487,16 @@ bbcode_enabled = true
 text = "[color=gray]000[/color]"
 scroll_active = false
 
-[node name="TimeIcon" type="AnimatedSprite2D" parent="." unique_id=1618850086]
+[node name="TimeScale" type="Node2D" parent="." unique_id=902616155]
+
+[node name="TimeScaleIcon" type="AnimatedSprite2D" parent="TimeScale" unique_id=1618850086]
 texture_filter = 1
 position = Vector2(167.99998, 623.99994)
 scale = Vector2(1.140625, 1.140624)
 sprite_frames = SubResource("SpriteFrames_ega07")
 frame = 1
 
-[node name="TimeScale" type="Label" parent="." unique_id=1302184221]
-layout_mode = 0
+[node name="TimeScaleText" type="Label" parent="TimeScale" unique_id=1302184221]
 offset_left = 192.0
 offset_top = 600.0
 offset_right = 352.0
@@ -508,3 +510,10 @@ offset_top = 432.0
 offset_right = 160.0
 offset_bottom = 472.0
 text = "Elapsed Time: [0.00]"
+
+[node name="Humanity" type="Label" parent="." unique_id=1643193234]
+layout_mode = 0
+offset_top = 464.0
+offset_right = 128.0
+offset_bottom = 487.0
+text = "Humanity: [0.00]"

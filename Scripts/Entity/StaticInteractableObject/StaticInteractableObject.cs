@@ -1,5 +1,3 @@
-using Godot;
-
 namespace Tachyogenesis.Scripts.Entity.StaticInteractableObject;
 
 public partial class StaticInteractableObject : Entity

@@ -84,8 +84,8 @@ public partial class Entity : CharacterBody2D
 			var spriteNode = instance.GetNode<AnimatedSprite2D>("AnimatedSprite2D");
 			spriteNode.Scale = new Vector2(0.67f, 0.67f);
 			spriteNode.Position = spriteNode.Position with { Y = -32f };
-			spriteNode.Animation = KeyHint.InputToString[Controller.InputMethod]; 
-			spriteNode.Frame = KeyHint.GetKey("interact", Controller.InputMethod);
+			spriteNode.Animation = KeyHint.InputToString[Controller.GameManager.InputMethod]; 
+			spriteNode.Frame = KeyHint.GetKey("interact", Controller.GameManager.InputMethod);
 			AddChild(instance);
 		}
 
