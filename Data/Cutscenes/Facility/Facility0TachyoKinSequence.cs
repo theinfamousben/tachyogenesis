@@ -42,7 +42,9 @@ public class Facility0TachyoKinSequence : Cutscene
 		await gameManager.WaitForKeypress();
 		
 		dialog.Hide();
+		// cutscene.Controller.Player.inventory.hasTachyoConverter = true;
 		cutscene.Controller.Hud.Show();
+		// cutscene.Controller.Hud.timeScaleContainer.Show();
 
 		cutscene.GetNode<Door>("../ToF1Door").Locked = false;
 		LeaveCutscene(cutscene.GetNode<Controller>("/root/Controller"));

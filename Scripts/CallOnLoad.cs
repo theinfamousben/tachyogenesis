@@ -25,9 +25,9 @@ internal class Levels
 
     public void Facility0()
     {
-        _host.Hud.timeScaleContainer.Hide();
+        // _host.Hud.timeScaleContainer.Hide();
         _host.Hud.healthContainer.Hide();
 
-        new Facility0StartSequence().Play(_host);
+        _ = new Facility0StartSequence().Play(_host);
     }
 }

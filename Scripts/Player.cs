@@ -30,23 +30,23 @@ public partial class Player : CharacterBody2D
 	private Vector2 _reach = new(100, 0);
 	private Vector2 _origin;
 	private CoordHist _coordHist;
-    public bool MovementBlocked { get; set; } = false;
+	public bool MovementBlocked { get; set; } = false;
 	
 	// ----- COMBAT -----
 	public float Health { get; private set; }
 	public float MaxHealth { get; private init; } = 100f;
 	public float BaseAttack { get; private set; } = 25;
 	public float Pierce { get; private set; } = 1;
-    private float _humanity;
-    public float Humanity
-    {
-        get => _humanity;
-        set => _humanity = Math.Clamp(value, 0, MaxHumanity);
-    }
-    public float MaxHumanity { get; private init; } = 50f;
-    public const float HUMANITY_LOSS_CONSTANT = 1f;
-    public float zeroHumanityHealthTimer;
-    public bool Dead { get; private set; } = false;
+	private float _humanity;
+	public float Humanity
+	{
+		get => _humanity;
+		set => _humanity = Math.Clamp(value, 0, MaxHumanity);
+	}
+	public float MaxHumanity { get; private init; } = 50f;
+	public const float HUMANITY_LOSS_CONSTANT = 1f;
+	public float zeroHumanityHealthTimer;
+	public bool Dead { get; private set; } = false;
 	
 	// ----- TIME MANIPULATION ----
 	private const float TimeScaleSnapZone = 0.25f;
@@ -57,9 +57,9 @@ public partial class Player : CharacterBody2D
 	private bool _slowdownHeld;
 	private bool _speedupHeld;
 	// you'd think this is easy
-    
-    // ----- MISC -----
-    public Inventory inventory = new();
+	
+	// ----- MISC -----
+	public Inventory inventory = new();
 
 	/*
 	 * #######
@@ -75,18 +75,18 @@ public partial class Player : CharacterBody2D
 		_origin = Position;
 		_coordHist = new CoordHist(_origin);
 		Health = MaxHealth; // in case controller isn't called for some reason
-        Humanity = MaxHumanity;
-    }
+		Humanity = MaxHumanity;
+	}
 
 	public override void _Process(double delta)
-    {
-        zeroHumanityHealthTimer += (float)delta;
-        
+	{
+		zeroHumanityHealthTimer += (float)delta;
+		
 		UpdateTimeScale(delta);
 		ProcessCameraMovement();
 		UpdateTargetOutline();
 		UpdateDirection();
-        UpdateHumanity((float)delta);
+		UpdateHumanity((float)delta);
 	}
 
 	public override void _PhysicsProcess(double delta)
@@ -148,7 +148,13 @@ public partial class Player : CharacterBody2D
 			Attack();
 		}
 
-		if (@event.IsActionPressed("time_down") && !_slowdownHeld && !_speedupHeld)
+		if 
+        (
+            @event.IsActionPressed("time_down") && 
+            !_slowdownHeld && 
+            !_speedupHeld && 
+            inventory.hasTachyoConverter
+        )
 		{
 			_slowdownHeld = true;
 			_heldTimeScaleOrigin = GetTimeScaleStage(_controller.TimeScale);
@@ -167,7 +173,13 @@ public partial class Player : CharacterBody2D
 				_controller.TimeScale = _heldTimeScaleOrigin;
 		}
 
-		if (@event.IsActionPressed("time_up") && !_speedupHeld && !_slowdownHeld)
+		if 
+        (
+            @event.IsActionPressed("time_up") && 
+            !_speedupHeld && 
+            !_slowdownHeld && 
+            inventory.hasTachyoConverter
+        )
 		{
 			_speedupHeld = true;
 			_heldTimeScaleOrigin = GetTimeScaleStage(_controller.TimeScale);
@@ -264,19 +276,19 @@ public partial class Player : CharacterBody2D
 
 		return targetsWithinReach;
 	}
-    
-    // holy yap
+	
+	// holy yap
 	private bool IsWithinReach(Node2D target) => Mathf.Abs(target.Position.X - Position.X) <= _reach.X &&
 												 (target.Position.X - Position.X) * _direction.X >= 0;
 
 	private List<Entity.Entity> GetInteractables()
 	{
 		List<Entity.Entity> targets =
-        [
-            .. GetTree().GetNodesInGroup("Interactable").Cast<Entity.Entity>()
-        ];
+		[
+			.. GetTree().GetNodesInGroup("Interactable").Cast<Entity.Entity>()
+		];
 
-        return targets;
+		return targets;
 	}
 
 	private List<Enemy> GetEnemies()
@@ -326,16 +338,16 @@ public partial class Player : CharacterBody2D
 		if (targets.Count < 1) return;
 		var closest = GetClosestTarget(targets);
 		if (IsWithinReach(closest))
-        { 
-            if (closest is Door { Locked: true } || closest is Door { Closable: false, IsOpen: true } || !closest.Interactable)
-            {
-                closest.SetOutline(true, pColor: Colors.Gray, showHint: false);
-            }
-            else
-            {
-                closest.SetOutline(true);
-            }
-        }
+		{ 
+			if (closest is Door { Locked: true } || closest is Door { Closable: false, IsOpen: true } || !closest.Interactable)
+			{
+				closest.SetOutline(true, pColor: Colors.Gray, showHint: false);
+			}
+			else
+			{
+				closest.SetOutline(true);
+			}
+		}
 	}
 
 	private static float GetTimeScaleStage(double scale)
@@ -352,7 +364,7 @@ public partial class Player : CharacterBody2D
 	}
 
 	private void UpdateTimeScale(double delta)
-    {
+	{
 		float t = 1 - Mathf.Exp(-1.5f * (float)delta);
 		_controller.TimeScale += (_timeScaleTarget - _controller.TimeScale) * t;
 
@@ -364,21 +376,21 @@ public partial class Player : CharacterBody2D
 		}
 	}
 
-    private void UpdateHumanity(float delta)
-    {
-        if (_controller.TimeScale < 1)
-            Humanity -= Math.Abs(1 - _controller.FTimeScale) * delta * HUMANITY_LOSS_CONSTANT;
-        else
-            Humanity += delta;
+	private void UpdateHumanity(float delta)
+	{
+		if (_controller.TimeScale < 1)
+			Humanity -= Math.Abs(1 - _controller.FTimeScale) * delta * HUMANITY_LOSS_CONSTANT;
+		else
+			Humanity += delta;
 
-        if (Humanity == MaxHumanity) zeroHumanityHealthTimer = 0;
+		if (Humanity == MaxHumanity) zeroHumanityHealthTimer = 0;
 
-        if (_humanity <= 0 && zeroHumanityHealthTimer >= 1) // cooldown
-        {
-            TakeDamage(1f);
-            zeroHumanityHealthTimer = 0;
-        }
-    }
+		if (_humanity <= 0 && zeroHumanityHealthTimer >= 1) // cooldown
+		{
+			TakeDamage(1f);
+			zeroHumanityHealthTimer = 0;
+		}
+	}
 
 	public void SetHealth(float health, bool broadcast = true)
 	{
@@ -421,7 +433,7 @@ public partial class Player : CharacterBody2D
 		return BaseAttack;
 	}
 
-    public void UseItem()
-    {
-    }
+	public void UseItem()
+	{
+	}
 }

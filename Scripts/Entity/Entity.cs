@@ -23,7 +23,7 @@ namespace Tachyogenesis.Scripts.Entity;
 public partial class Entity : CharacterBody2D
 {
     public bool Interactable { get; protected init; }
-	public float Health { get; private set; }
+    public float Health { get; private set; }
 	public float MaxHealth { get; protected init; }
 	public bool Invincible { get; set; }
 	
@@ -70,6 +70,8 @@ public partial class Entity : CharacterBody2D
 	public virtual void Die() => QueueFree();
 
 	public virtual void Interact() { }
+    
+    public virtual void InteractHeld() { }
 	
 	public virtual void SetOutline(bool enabled, Color? pColor = null, bool showBorder = true, bool showHint = true)
     {

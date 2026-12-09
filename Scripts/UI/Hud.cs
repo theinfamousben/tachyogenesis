@@ -44,6 +44,11 @@ public partial class Hud : Control
 
 	public void Init(float playerHealth)
 	{
+        if (!controller.Player.inventory.hasTachyoConverter)
+        {
+            timeScaleContainer.Hide();
+        }
+        
 		UpdateHud();
 		UpdateHealth(playerHealth);
 	}

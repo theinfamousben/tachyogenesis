@@ -11,7 +11,7 @@ public sealed partial class GameManager : Node
 {
     [Signal] public delegate void InteractKeyPressedEventHandler();
     private PlayerState _playerState;
-    public KeyHint.@Input InputMethod { get; private set; }
+    public KeyHint.Input InputMethod { get; private set; }
     
     public async Task WaitForKeypress(string[] keys = null)
     {
@@ -27,7 +27,6 @@ public sealed partial class GameManager : Node
     
 	public async Task WaitForSeconds(float seconds) 
         => await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
-
 
     public void SetPlayerState(PlayerState state) => _playerState = state;
     public PlayerState GetPlayerState() => _playerState;
@@ -66,7 +65,7 @@ public sealed partial class GameManager : Node
     
     public string InteractKeyBBCode() => InputMethod switch
     {
-        KeyHint.Input.PC => "[img=32x32 region=0,160,32,32]res://Media/Images/UI/keyhint_pc.png[/img]",
+        KeyHint.Input.PC => "[img=32x32 region=160,0,32,32]res://Media/Images/UI/keyhint_pc.png[/img]",
         KeyHint.Input.Xbox => "[ICON NOT IMPLEMENTED]",
         KeyHint.Input.PS => "[ICON NOT IMPLEMENTED]",
         _ => throw new ArgumentOutOfRangeException()

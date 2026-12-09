@@ -13,6 +13,6 @@ public partial class ToF1Door : Door
 	{
 		base.Interact();
 
-		GetTree().ChangeSceneToFile("res://Scenes/Map/Facility/1.tscn");
+		Controller.SetLevel("facility_1");
 	}
 }
