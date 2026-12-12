@@ -18,6 +18,7 @@ public partial class Player : CharacterBody2D
 	 */
 	
 	[Signal] public delegate void HealthChangedEventHandler(float health);
+	[Signal] public delegate void PlayerDiedEventHandler();
 
 	// ----- NODES -----
 	private AnimatedSprite2D _sprite;
@@ -33,8 +34,16 @@ public partial class Player : CharacterBody2D
 	public bool MovementBlocked { get; set; } = false;
 	
 	// ----- COMBAT -----
-	public float Health { get; private set; }
+	private float _health;
+	public float Health
+	{
+		get => _health;
+		set => _health = Math.Clamp(value, 0, MaxHealth);
+	}
 	public float MaxHealth { get; private init; } = 100f;
+	public float timeSinceLastDamaged = 0;
+	public float regenTimer;
+	public float RegenThreshold { get; private init; } = 10;
 	public float BaseAttack { get; private set; } = 25;
 	public float Pierce { get; private set; } = 1;
 	private float _humanity;
@@ -44,9 +53,9 @@ public partial class Player : CharacterBody2D
 		set => _humanity = Math.Clamp(value, 0, MaxHumanity);
 	}
 	public float MaxHumanity { get; private init; } = 50f;
-	public const float HUMANITY_LOSS_CONSTANT = 1f;
+	public const float HUMANITY_LOSS_CONSTANT = 4f;
 	public float zeroHumanityHealthTimer;
-	public bool Dead { get; private set; } = false;
+	public bool IsDead { get; private set; } = false;
 	
 	// ----- TIME MANIPULATION ----
 	private const float TimeScaleSnapZone = 0.25f;
@@ -81,12 +90,14 @@ public partial class Player : CharacterBody2D
 	public override void _Process(double delta)
 	{
 		zeroHumanityHealthTimer += (float)delta;
+		timeSinceLastDamaged += (float)delta;
 		
 		UpdateTimeScale(delta);
 		ProcessCameraMovement();
 		UpdateTargetOutline();
 		UpdateDirection();
 		UpdateHumanity((float)delta);
+		UpdateRegeneration((float)delta);
 	}
 
 	public override void _PhysicsProcess(double delta)
@@ -149,12 +160,12 @@ public partial class Player : CharacterBody2D
 		}
 
 		if 
-        (
-            @event.IsActionPressed("time_down") && 
-            !_slowdownHeld && 
-            !_speedupHeld && 
-            inventory.hasTachyoConverter
-        )
+		(
+			@event.IsActionPressed("time_down") && 
+			!_slowdownHeld && 
+			!_speedupHeld && 
+			inventory.hasTachyoConverter
+		)
 		{
 			_slowdownHeld = true;
 			_heldTimeScaleOrigin = GetTimeScaleStage(_controller.TimeScale);
@@ -174,12 +185,12 @@ public partial class Player : CharacterBody2D
 		}
 
 		if 
-        (
-            @event.IsActionPressed("time_up") && 
-            !_speedupHeld && 
-            !_slowdownHeld && 
-            inventory.hasTachyoConverter
-        )
+		(
+			@event.IsActionPressed("time_up") && 
+			!_speedupHeld && 
+			!_slowdownHeld && 
+			inventory.hasTachyoConverter
+		)
 		{
 			_speedupHeld = true;
 			_heldTimeScaleOrigin = GetTimeScaleStage(_controller.TimeScale);
@@ -204,7 +215,7 @@ public partial class Player : CharacterBody2D
 
 	private bool CanMove()
 	{
-		return !( MovementBlocked || Dead);
+		return !( MovementBlocked || IsDead);
 	}
 	
 	private void ProcessCameraMovement()
@@ -231,6 +242,8 @@ public partial class Player : CharacterBody2D
 	private void Die()
 	{
 		Position = Vector2.Zero;
+		IsDead = true;
+		EmitSignalPlayerDied();
 	}
 	
 	private void AttemptInteract()
@@ -387,27 +400,47 @@ public partial class Player : CharacterBody2D
 
 		if (_humanity <= 0 && zeroHumanityHealthTimer >= 1) // cooldown
 		{
-			TakeDamage(1f);
+			TakeDamage(3f);
 			zeroHumanityHealthTimer = 0;
 		}
 	}
 
-	public void SetHealth(float health, bool broadcast = true)
+	public void SetHealth(float newHealth)
 	{
-		Health = Mathf.Clamp(health, 0, MaxHealth);
-		if (broadcast) EmitSignalHealthChanged(Health);
-		
-		if (Health <= 0) Die();
+		if (IsDead) return;
+
+		if (newHealth < Health) timeSinceLastDamaged = 0f;
+		Health = newHealth;
+		EmitSignalHealthChanged(Health);
+			
+		if (Health <= 0 && !IsDead) Die();
 	}
 
-	public void ChangeHealth(float dHealth, bool broadcast = true) => SetHealth(Health + dHealth, broadcast);
+	public void ChangeHealth(float dHealth) => SetHealth(Health + dHealth);
 
-	public void TakeDamage(float dmg)
+	public void TakeDamage(float dmg, DamageType? damageType = null)
 	{
-		float def = 0; // TODO: IMPLEMENT
+        timeSinceLastDamaged = 0;
 		
-		ChangeHealth(-(dmg - def));
+		// Stops the player from healing if Defense > Damage
+		ChangeHealth(Mathf.Min(0, - dmg + CalculateDefense(damageType))); 
 	}
+
+	public void Heal(float amount)
+	{
+		ChangeHealth(amount);
+	}
+
+    public float CalculateDefense(DamageType? dType)
+    {
+        if (dType is null) return 0f;
+
+        float d = 0;
+        
+        // Iterate through all equipped items / armor / active effects and add applicable defense
+
+        return d;
+    }
 
 	public void Attack()
 	{
@@ -427,6 +460,18 @@ public partial class Player : CharacterBody2D
 
 	}
 
+	public void UpdateRegeneration(float delta)
+	{
+		if (!(timeSinceLastDamaged >= RegenThreshold)) return;
+		if (regenTimer >= 2.5f)
+		{
+			Heal(3f);
+			regenTimer = 0;
+		}
+
+		regenTimer += delta;
+	}
+
 	// attack stuff goes here;
 	public float CalculateAttackDamage()
 	{
@@ -434,6 +479,7 @@ public partial class Player : CharacterBody2D
 	}
 
 	public void UseItem()
-	{
-	}
+    {
+        throw new NotImplementedException();
+    }
 }

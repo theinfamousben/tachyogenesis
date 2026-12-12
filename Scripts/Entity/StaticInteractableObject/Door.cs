@@ -22,7 +22,7 @@ public partial class Door : StaticInteractableObject
     {
         { (DoorSkin.Facility, DoorType.Default, false), 0 },
         { (DoorSkin.Facility, DoorType.Default, true), 1 },
-        { (DoorSkin.Facility, DoorType.Inset, false), 3 },
+        { (DoorSkin.Facility, DoorType.Inset, false), 2 },
         { (DoorSkin.Facility, DoorType.Inset, true), 3 },
     };
 

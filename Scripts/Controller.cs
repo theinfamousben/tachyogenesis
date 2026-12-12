@@ -62,7 +62,7 @@ public partial class Controller : Node2D
 		Player.HealthChanged += _ => Hud.UpdateHealth(Player.Health);
 		
 		//
-		Player.SetHealth(Player.MaxHealth);
+		Player.Health = Player.MaxHealth;
 		var playerState = GameManager.GetPlayerState();
 		if (playerState is not null) LoadPlayerState(playerState);
 		GD.Print(playerState);
@@ -104,7 +104,7 @@ public partial class Controller : Node2D
 
 	public void LoadPlayerState(PlayerState state)
 	{
-		Player.SetHealth(state.health);
+		Player.Health = state.health;
 		Player.Humanity = state.humanity;
 		Player.inventory = state.inventory;
 	}

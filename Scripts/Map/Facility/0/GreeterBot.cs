@@ -10,7 +10,7 @@ public partial class GreeterBot : CutsceneInitiator
 	public async override void Interact()
 	{
 		Controller.InCutscene = true;
-		await new Facility0BotSequence().Play(this);
+		await new old_Facility0BotSequence().Play(this);
 		Controller.InCutscene = false;
 	}
 

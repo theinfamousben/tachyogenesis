@@ -7,7 +7,7 @@ using Tachyogenesis.Scripts.Entity.StaticInteractableObject;
 namespace Tachyogenesis.Data.Cutscenes.Facility;
 
 [Obsolete("Not used in game")]
-public class Facility0BotSequence : Cutscene
+public class old_Facility0BotSequence : Cutscene
 {
     public override async Task Play(Node host)
     {
