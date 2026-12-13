@@ -1,4 +1,7 @@
 [gd_resource type="Theme" format=3 uid="uid://drgqlcidfogs1"]
 
+[ext_resource type="FontFile" uid="uid://cyowc3naqavrf" path="res://Resources/Fonts/JetBrainsMono-VariableFont_wght.ttf" id="1_qnf61"]
+
 [resource]
+default_font = ExtResource("1_qnf61")
 default_font_size = 24

@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://d1ctkyx7xp4wu"]
+
+[ext_resource type="Script" uid="uid://bq18iiejwcwic" path="res://Scripts/Trigger.cs" id="1_erlc3"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nf1gx"]
+
+[node name="Area2D" type="Area2D" unique_id=413116979]
+script = ExtResource("1_erlc3")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1319660764]
+shape = SubResource("RectangleShape2D_nf1gx")

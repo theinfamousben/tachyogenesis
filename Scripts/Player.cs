@@ -17,8 +17,11 @@ public partial class Player : CharacterBody2D
 	 * ######
 	 */
 	
+    // ----- SIGNALS -----
 	[Signal] public delegate void HealthChangedEventHandler(float health);
 	[Signal] public delegate void PlayerDiedEventHandler();
+    [Signal] public delegate void TookDamageEventHandler();
+    [Signal] public delegate void HealedEventHandler();
 
 	// ----- NODES -----
 	private AnimatedSprite2D _sprite;
@@ -32,8 +35,11 @@ public partial class Player : CharacterBody2D
 	private Vector2 _origin;
 	private CoordHist _coordHist;
 	public bool MovementBlocked { get; set; } = false;
-	
-	// ----- COMBAT -----
+    private bool _canWallJump;
+    
+    // ----- HEALTH -----
+	public bool IsDead { get; private set; } = false;
+    public bool Invincible { get; set; }
 	private float _health;
 	public float Health
 	{
@@ -43,9 +49,13 @@ public partial class Player : CharacterBody2D
 	public float MaxHealth { get; private init; } = 100f;
 	public float timeSinceLastDamaged = 0;
 	public float regenTimer;
-	public float RegenThreshold { get; private init; } = 10;
+    public float RegenThreshold { get; private init; } = 10;
+    
+    // ----- COMBAT -----
 	public float BaseAttack { get; private set; } = 25;
 	public float Pierce { get; private set; } = 1;
+    
+    // ----- HUMANITY -----
 	private float _humanity;
 	public float Humanity
 	{
@@ -53,9 +63,8 @@ public partial class Player : CharacterBody2D
 		set => _humanity = Math.Clamp(value, 0, MaxHumanity);
 	}
 	public float MaxHumanity { get; private init; } = 50f;
-	public const float HUMANITY_LOSS_CONSTANT = 4f;
+	public const float HUMANITY_LOSS_CONSTANT = 1f;
 	public float zeroHumanityHealthTimer;
-	public bool IsDead { get; private set; } = false;
 	
 	// ----- TIME MANIPULATION ----
 	private const float TimeScaleSnapZone = 0.25f;
@@ -112,6 +121,11 @@ public partial class Player : CharacterBody2D
 		// 	return;
 		// }
 
+        if (IsOnFloor())
+        {
+            _canWallJump = true;
+        }
+
 		Vector2 velocity = Velocity;
 
 		// Add the gravity.
@@ -121,11 +135,19 @@ public partial class Player : CharacterBody2D
 		}
 
 		// Handle Jump.
-		if (Input.IsActionJustPressed("jump") && IsOnFloor() && CanMove())
+		if (Input.IsActionJustPressed("jump") && CanMove())
 		{
-			velocity.Y = JumpVelocity;
+            if (IsOnFloor())
+            {
+                velocity.Y = JumpVelocity;
+            }
+            else if (IsOnWall() && _canWallJump)
+            {
+                velocity.Y = JumpVelocity;
+                _canWallJump = false;
+            }
 		}
-
+        
 		Vector2 dir = CanMove()
 			? Input.GetVector("move_left", "move_right", "ui_down", "ui_up")
 			: Vector2.Zero;
@@ -248,6 +270,7 @@ public partial class Player : CharacterBody2D
 	
 	private void AttemptInteract()
 	{
+        // find a better way to handle this
 		if (_controller.InCutscene) return;
 		var targets = GetInteractablesWithinReach();
 
@@ -396,7 +419,8 @@ public partial class Player : CharacterBody2D
 		else
 			Humanity += delta;
 
-		if (Humanity == MaxHumanity) zeroHumanityHealthTimer = 0;
+        // ReSharper disable once CompareOfFloatsByEqualityOperator
+        if (Humanity == MaxHumanity) zeroHumanityHealthTimer = 0;
 
 		if (_humanity <= 0 && zeroHumanityHealthTimer >= 1) // cooldown
 		{
@@ -419,11 +443,13 @@ public partial class Player : CharacterBody2D
 	public void ChangeHealth(float dHealth) => SetHealth(Health + dHealth);
 
 	public void TakeDamage(float dmg, DamageType? damageType = null)
-	{
-        timeSinceLastDamaged = 0;
+    {
+        if (Invincible) return;
+        
+		timeSinceLastDamaged = 0;
 		
 		// Stops the player from healing if Defense > Damage
-		ChangeHealth(Mathf.Min(0, - dmg + CalculateDefense(damageType))); 
+		ChangeHealth(Mathf.Min(0, -dmg + CalculateDefense(damageType))); 
 	}
 
 	public void Heal(float amount)
@@ -431,16 +457,16 @@ public partial class Player : CharacterBody2D
 		ChangeHealth(amount);
 	}
 
-    public float CalculateDefense(DamageType? dType)
-    {
-        if (dType is null) return 0f;
+	public float CalculateDefense(DamageType? dType)
+	{
+		if (dType is null) return 0f;
 
-        float d = 0;
-        
-        // Iterate through all equipped items / armor / active effects and add applicable defense
+		float d = 0;
+		
+		// Iterate through all equipped items / armor / active effects and add applicable defense
 
-        return d;
-    }
+		return d;
+	}
 
 	public void Attack()
 	{
@@ -479,7 +505,7 @@ public partial class Player : CharacterBody2D
 	}
 
 	public void UseItem()
-    {
-        throw new NotImplementedException();
-    }
+	{
+		throw new NotImplementedException();
+	}
 }

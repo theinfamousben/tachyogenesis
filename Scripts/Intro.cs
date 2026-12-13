@@ -21,7 +21,7 @@ public partial class Intro : Node2D
 
     public void FinishCutscene()
     {
-        GetTree().ChangeSceneToFile("res://Scenes/Map/Facility/0.tscn");
+        GetTree().ChangeSceneToFile("res://Scenes/Map/facility/0.tscn");
     }
 
 }

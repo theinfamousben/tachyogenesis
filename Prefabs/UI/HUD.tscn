@@ -504,16 +504,28 @@ offset_bottom = 648.0
 theme = ExtResource("3_o1616")
 text = "0.00"
 
+[node name="Humanity" type="Node2D" parent="." unique_id=1477093536]
+
+[node name="HumanityText" type="RichTextLabel" parent="Humanity" unique_id=1129792638]
+offset_left = 344.0
+offset_top = 600.0
+offset_right = 424.0
+offset_bottom = 648.0
+theme = ExtResource("3_o1616")
+bbcode_enabled = true
+text = "[color=gray]000[/color]"
+scroll_active = false
+
+[node name="HumanityIcon" type="AnimatedSprite2D" parent="Humanity" unique_id=820611185]
+texture_filter = 1
+position = Vector2(320, 624.00006)
+scale = Vector2(1.25, 1.25)
+sprite_frames = SubResource("SpriteFrames_ega07")
+frame = 2
+
 [node name="ElapsedTime" type="Label" parent="." unique_id=2004184781]
 layout_mode = 0
 offset_top = 432.0
 offset_right = 160.0
 offset_bottom = 472.0
 text = "Elapsed Time: [0.00]"
-
-[node name="Humanity" type="Label" parent="." unique_id=1643193234]
-layout_mode = 0
-offset_top = 464.0
-offset_right = 128.0
-offset_bottom = 487.0
-text = "Humanity: [0.00]"

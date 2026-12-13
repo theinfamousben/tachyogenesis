@@ -1,10 +1,16 @@
 [gd_scene format=3 uid="uid://dn26sfqwipiba"]
 
 [ext_resource type="Texture2D" uid="uid://sl5ckbhh0ec5" path="res://Media/Images/UI/diabox.png" id="1_4kulo"]
-[ext_resource type="Script" uid="uid://ke5emiixussv" path="res://Scripts/DialogBox.cs" id="2_dialog"]
+[ext_resource type="FontFile" uid="uid://cyowc3naqavrf" path="res://Resources/Fonts/JetBrainsMono-VariableFont_wght.ttf" id="2_5243g"]
+[ext_resource type="Script" uid="uid://ke5emiixussv" path="res://Scripts/UI/DialogBox.cs" id="2_dialog"]
+[ext_resource type="FontFile" uid="uid://bp6s2qtrhef0i" path="res://Resources/Fonts/JetBrainsMono-Italic-VariableFont_wght.ttf" id="3_27yuo"]
 
-[sub_resource type="Theme" id="Theme_4kulo"]
+[sub_resource type="Theme" id="Theme_srcr2"]
+default_font = ExtResource("2_5243g")
 default_font_size = 28
+
+[sub_resource type="Theme" id="Theme_w2qqb"]
+default_font = ExtResource("2_5243g")
 
 [node name="DialogBox" type="Control" unique_id=159959868]
 layout_mode = 3
@@ -20,8 +26,9 @@ offset_left = 88.0
 offset_top = 24.0
 offset_right = 1064.0
 offset_bottom = 168.0
-theme = SubResource("Theme_4kulo")
+theme = SubResource("Theme_srcr2")
 theme_override_colors/default_color = Color(1, 1, 1, 1)
+theme_override_fonts/italics_font = ExtResource("3_27yuo")
 bbcode_enabled = true
 text = "[i][MESSAGE][/i]"
 
@@ -53,5 +60,6 @@ color = Color(0.012617188, 0.012617188, 0.012617188, 1)
 layout_mode = 0
 offset_right = 176.0
 offset_bottom = 24.0
+theme = SubResource("Theme_w2qqb")
 text = "[AUTHOR]"
 horizontal_alignment = 1

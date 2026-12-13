@@ -16,7 +16,7 @@ script = ExtResource("1_o3hd0")
 layout_mode = 0
 offset_right = 1152.0
 offset_bottom = 648.0
-color = Color(0.26666668, 0.26666668, 0.26666668, 0.54509807)
+color = Color(0.26666668, 0.26666668, 0.26666668, 0.6392157)
 
 [node name="PausedLabel" type="Label" parent="." unique_id=343072781]
 layout_mode = 0

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Godot;
-using Tachyogenesis.Data;
 using Tachyogenesis.Scripts.UI;
 using Tachyogenesis.Types;
 
@@ -23,15 +22,17 @@ public partial class Controller : Node2D
 	public double TimeScale
 	{
 		get => _timeScale;
-		set => _timeScale = Math.Clamp(value, -4D, 4D);
+		set => _timeScale = Math.Clamp(value, -1D, 1D);
 	}
-	public float FTimeScale // i don't wanna cast to float every time ok
+    
+    // i don't wanna cast to float every time ok
+	public float FTimeScale 
 	{
 		get => (float)TimeScale;
 		set => TimeScale = value;
 	}
 	public string CurrentMap { get; private set; }
-	public CallOnLoad CallOnLoad { get; init; }
+	public CallOnLoad CallOnLoad { get; }
 
 	// ----- GAME BOOLS -----
 	public bool InCutscene { get; set; }
@@ -60,14 +61,12 @@ public partial class Controller : Node2D
 		
 		// ADD SIGNALS
 		Player.HealthChanged += _ => Hud.UpdateHealth(Player.Health);
-		
-		//
+        
 		Player.Health = Player.MaxHealth;
 		var playerState = GameManager.GetPlayerState();
 		if (playerState is not null) LoadPlayerState(playerState);
-		GD.Print(playerState);
-		GD.Print(Player.inventory.hasTachyoConverter);
-		
+        
+        // Show CanvasLayer, in case it was hidden in the editor
 		GetNode<CanvasLayer>("CanvasLayer").Show();
 		Dialog.Hide();
 		try
@@ -81,7 +80,7 @@ public partial class Controller : Node2D
 		
 		ResumeGame(); // call to hide Pause Menu
 		Hud.Init(Player.Health);
-	}
+    }
 	
 	public override void _Process(double delta)
 	{
@@ -112,7 +111,6 @@ public partial class Controller : Node2D
 	// UI actions that are global to the scene should be handled here!!!
 	public override void _Input(InputEvent @event)
 	{
-		
 		if (@event.IsActionPressed("quit"))
 		{
 			if (InPauseMenu)
@@ -142,7 +140,7 @@ public partial class Controller : Node2D
 	
 		string biome = id.Split("_")[0];
 		string map = id.Split("_")[1];
-			
+        
 		GetTree().ChangeSceneToFile($"res://Scenes/Map/{biome}/{map}.tscn");
 	}
 }

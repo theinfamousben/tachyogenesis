@@ -10,7 +10,8 @@ public class IntroSequence : Cutscene
     {
         if (host is not Intro intro)
         {
-            throw new System.ArgumentException($"{nameof(IntroSequence)} requires an {nameof(Intro)} host.", nameof(host));
+            ErrorHelper.Throw(Errors.InvalidCutsceneHost, customMessage: $"Requires {typeof(Intro)} host (has {this.GetType()})");
+            return;
         }
 
         var dialog = intro.Dialog;
@@ -22,21 +23,21 @@ public class IntroSequence : Cutscene
 
         await dialog.Typewriter("[i][color=gray]You drowsily open your eyes.[/color][/i]");
         dialog.StartHintTimer();
-        await gameManager.WaitForKeypress();
+        await gameManager.WaitForAction();
         dialog.MarkFirstKeypressHandled();
 
         await dialog.Typewriter("[i]... What is this place?[/i]", "???");
-        await gameManager.WaitForKeypress();
+        await gameManager.WaitForAction();
 
         await dialog.Typewriter(
             "[i][color=gray]The cryogenic hibernation pod from which you emerged let out a tired beep and whirred into standby.[/color][/i]");
-        await gameManager.WaitForKeypress();
+        await gameManager.WaitForAction();
 
         await dialog.Typewriter("...", "???", 1/6f);
-        await gameManager.WaitForKeypress();
+        await gameManager.WaitForAction();
 
         await dialog.Typewriter("[i][color=gray]You look around, nervous and confused.[/color][/i]");
-        await gameManager.WaitForKeypress();
+        await gameManager.WaitForAction();
 
         intro.FinishCutscene();
     }

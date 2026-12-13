@@ -43,6 +43,7 @@ public partial class Door : StaticInteractableObject
 
 	public override void Interact()
 	{
+        GD.Print("interact");
 		if (Locked) return;
 
 		if (IsOpen && Closable)

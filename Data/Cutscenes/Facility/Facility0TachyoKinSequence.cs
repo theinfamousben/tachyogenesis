@@ -26,26 +26,28 @@ public class Facility0TachyoKinSequence : Cutscene
 		dialog.Show();
 
 		await dialog.SystemMessage("You pick up a weird-looking device.");
-		await gameManager.WaitForKeypress();
+		await gameManager.WaitForAction();
 
 		await dialog.Typewriter("Hmm.. What's this?", "???");
-		await gameManager.WaitForKeypress();
+		await gameManager.WaitForAction();
 
 		await dialog.SystemMessage(
 			"This is a Tachyokinetic converter. It can be used to manipulate relative time scale, while preserving the user's temporal inertia.");
-		await gameManager.WaitForKeypress();
+		await gameManager.WaitForAction();
 		
 		await dialog.SystemMessage("Hold down L / Right Stick down to slow down time.");
-		await gameManager.WaitForKeypress();
+		await gameManager.WaitForAction();
 
 		await dialog.SystemMessage("Hold P / Right Stick up to accelerate time.");
-		await gameManager.WaitForKeypress();
+		await gameManager.WaitForAction();
 		
 		dialog.Hide();
 		cutscene.Controller.Player.inventory.hasTachyoConverter = true;
 		cutscene.Controller.Hud.Show();
 		cutscene.Controller.Hud.timeScaleContainer.Show();
+        cutscene.Controller.Hud.humanityContainer.Show();
 
+        cutscene.GetNode<Door>("../Door4").Locked = false;
 		cutscene.GetNode<Door>("../ToF1Door").Locked = false;
 		LeaveCutscene(cutscene.GetNode<Controller>("/root/Controller"));
 		cutscene.QueueFree();

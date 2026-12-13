@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://goup38c4fc5k"
-path="res://.godot/imported/JetBrainsMonoNLNerdFontMono-Regular.ttf-24abdb8bb9500b89fbc266e9a32f1b5f.fontdata"
+uid="uid://cyowc3naqavrf"
+path="res://.godot/imported/JetBrainsMono-VariableFont_wght.ttf-cfc6c32323c6865ee2e87fa24b9528cf.fontdata"
 
 [deps]
 
-source_file="res://Resources/Fonts/JetBrainsMonoNLNerdFontMono-Regular.ttf"
-dest_files=["res://.godot/imported/JetBrainsMonoNLNerdFontMono-Regular.ttf-24abdb8bb9500b89fbc266e9a32f1b5f.fontdata"]
+source_file="res://Resources/Fonts/JetBrainsMono-VariableFont_wght.ttf"
+dest_files=["res://.godot/imported/JetBrainsMono-VariableFont_wght.ttf-cfc6c32323c6865ee2e87fa24b9528cf.fontdata"]
 
 [params]
 

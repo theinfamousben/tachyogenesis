@@ -1,7 +1,4 @@
-using System;
 using System.Collections.Generic;
-using System.Runtime.InteropServices.JavaScript;
-using Tachyogenesis.Data;
 
 namespace Tachyogenesis.Types;
 
@@ -17,23 +14,23 @@ public static class KeyHint
 
     public static int GetKey(string key, Input input) => GetKey(key, InputToString[input]);
     
-    public static Dictionary<string, PC> PCKeyHint = new()
+    public static readonly Dictionary<string, PC> PCKeyHint = new()
     {
         { "interact", PC.KeyE },
         { "exit", PC.KeyQ }
     };
 
-    public static Dictionary<string, PS> PSKeyHint = new()
+    public static readonly Dictionary<string, PS> PSKeyHint = new()
     {
         { "interact", PS.KeyTriangle },
     };
 
-    public static Dictionary<string, Xbox> XboxKeyHint = new()
+    public static readonly Dictionary<string, Xbox> XboxKeyHint = new()
     {
         { "interact", Xbox.KeyY },
     };
 
-    public static Dictionary<Input, string> InputToString = new()
+    public static readonly Dictionary<Input, string> InputToString = new()
     {
         { Input.PC, "pc" },
         { Input.PS, "ps" },

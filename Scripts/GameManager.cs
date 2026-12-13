@@ -12,18 +12,18 @@ public sealed partial class GameManager : Node
     [Signal] public delegate void InteractKeyPressedEventHandler();
     private PlayerState _playerState;
     public KeyHint.Input InputMethod { get; private set; }
+
     
-    public async Task WaitForKeypress(string[] keys = null)
+    public async Task WaitForAction(string[] actions = null)
     {
-        // keys keys keys o algo (im sorry)
-        keys ??= ["interact"];
-        while (!keys.Any(k => Input.IsActionJustPressed(k)))
+        actions ??= ["interact"];
+        while (!actions.Any(k => Input.IsActionJustPressed(k)))
         {
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
     }
 
-    public async Task WaitForKeypress(string key) => await WaitForKeypress([key]);
+    public async Task WaitForAction(string action) => await WaitForAction([action]);
     
 	public async Task WaitForSeconds(float seconds) 
         => await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
@@ -54,6 +54,7 @@ public sealed partial class GameManager : Node
     }
     
     
+    // TODO: MOVE THESE SOMEWHERE ELSE; KEEP GAME MANAGER AS SHORT AS POSSIBLE
     public string DirKeysBBCode() => InputMethod switch
     {
         KeyHint.Input.PC => "[img=32x32 region=32,0,32,32]res://Media/Images/UI/keyhint_pc.png[/img]/[img=32x32 region=128,0,32,32]res://Media/Images/UI/keyhint_pc.png[/img]",
@@ -68,6 +69,15 @@ public sealed partial class GameManager : Node
         KeyHint.Input.PC => "[img=32x32 region=160,0,32,32]res://Media/Images/UI/keyhint_pc.png[/img]",
         KeyHint.Input.Xbox => "[ICON NOT IMPLEMENTED]",
         KeyHint.Input.PS => "[ICON NOT IMPLEMENTED]",
+        // TODO: Implement icons
+        _ => throw new ArgumentOutOfRangeException()
+    };
+
+    public string JumpKeyBBCode() => InputMethod switch
+    {
+        KeyHint.Input.PC => "[img=32x32 region=224,64,32,32]res://Media/Images/UI/keyhint_pc.png[/img]",
+        KeyHint.Input.Xbox => "[img=32x32 region=32,0,32,32]res://Media/Images/UI/keyhint_xbox.png[/img]",
+        KeyHint.Input.PS => "[img=32x32 region=32,0,32,32]res://Media/Images/UI/keyhing_ps.png[/img]",
         _ => throw new ArgumentOutOfRangeException()
     };
 }
