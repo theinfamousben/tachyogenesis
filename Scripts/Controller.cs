@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Tachyogenesis.Scripts.UI;
 using Tachyogenesis.Types;
@@ -143,4 +144,35 @@ public partial class Controller : Node2D
         
 		GetTree().ChangeSceneToFile($"res://Scenes/Map/{biome}/{map}.tscn");
 	}
+
+    public void FreezeAllPhysicsObjects()
+    {
+        List<IFreezable> objects =
+        [
+            .. GetTree().GetNodesInGroup("Entity").Cast<IFreezable>(),
+            .. GetTree().GetNodesInGroup("PhysicsObject").Cast<IFreezable>()
+        ];
+
+        foreach (var o in objects)
+        {
+            o.Frozen = true;
+        }
+    }
+
+    public void UnfreezeAllPhysicsObjects()
+    {
+        List<IFreezable> objects =
+        [
+            .. GetTree().GetNodesInGroup("Entity").Cast<IFreezable>(),
+            .. GetTree().GetNodesInGroup("PhysicsObject").Cast<IFreezable>()
+        ];
+
+        foreach (var o in objects)
+        {
+            o.Frozen = false;
+        }
+    }
+
+    public List<T> GetNodesInGroup<T>(string group) =>
+        [.. GetTree().GetNodesInGroup(group).Cast<T>()];
 }

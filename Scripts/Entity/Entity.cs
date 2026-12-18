@@ -20,13 +20,14 @@ namespace Tachyogenesis.Scripts.Entity;
 /// <summary>
 /// The head class for all entities.
 /// </summary>
-public partial class Entity : CharacterBody2D
+public partial class Entity : CharacterBody2D, IFreezable
 {
     public bool Interactable { get; protected init; }
     public bool InteractableHeld { get; protected init; }
     public float Health { get; private set; }
     public float MaxHealth { get; protected init; }
     public bool Invincible { get; set; }
+    public bool Frozen { get; set; }
 
     // ----- Nodes -----
     public Controller Controller { get; protected set; }
@@ -49,6 +50,7 @@ public partial class Entity : CharacterBody2D
 
         Controller = GetNode<Controller>("/root/Controller");
         if (Interactable) AddToGroup("Interactable");
+        AddToGroup("Entity");
         Sprite = GetNode<AnimatedSprite2D>("Sprite");
         ShaderMaterial = (ShaderMaterial)Sprite.Material.Duplicate();
         Sprite.Material = ShaderMaterial;
@@ -58,7 +60,8 @@ public partial class Entity : CharacterBody2D
 
     public override void _Process(double delta)
     {
-        if(InteractableHeld) HeldProcess(delta);
+        if (Frozen) return;
+        if (InteractableHeld) HeldProcess(delta);
     }
 
     public virtual void HeldProcess(double delta)

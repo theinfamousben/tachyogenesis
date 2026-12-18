@@ -223,6 +223,7 @@ metadata/_edit_lock_ = true
 position = Vector2(2768, -1616)
 script = ExtResource("10_diw86")
 Locked = true
+IsOpen = true
 
 [node name="StaticObjects" type="Node2D" parent="." unique_id=1301682673]
 

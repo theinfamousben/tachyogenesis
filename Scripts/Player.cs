@@ -65,9 +65,10 @@ public partial class Player : CharacterBody2D
 	public float MaxHumanity { get; private init; } = 50f;
 	public const float HUMANITY_LOSS_CONSTANT = 1f;
 	public float zeroHumanityHealthTimer;
+    public bool CanLoseHumanity { get; set; } = true;
 	
 	// ----- TIME MANIPULATION ----
-	private const float TimeScaleSnapZone = 0.25f;
+	private const float TimeScaleSnapZone = 0.2f;
 	private float _timeScaleTarget = 1f;
 	private float _heldTimeScaleOrigin;
 	private float _heldTimeScaleTarget;
@@ -317,17 +318,9 @@ public partial class Player : CharacterBody2D
 	private bool IsWithinReach(Node2D target) => Mathf.Abs(target.Position.X - Position.X) <= _reach.X &&
 												 (target.Position.X - Position.X) * _direction.X >= 0;
 
-	private List<Entity.Entity> GetInteractables()
-	{
-		List<Entity.Entity> targets =
-		[
-			.. GetTree().GetNodesInGroup("Interactable").Cast<Entity.Entity>()
-		];
+	private List<Entity.Entity> GetInteractables() => _controller.GetNodesInGroup<Entity.Entity>("Interactable");
 
-		return targets;
-	}
-
-	private List<Enemy> GetEnemies()
+    private List<Enemy> GetEnemies()
 	{
 		List<Enemy> targets = [];
 		
@@ -414,7 +407,7 @@ public partial class Player : CharacterBody2D
 
 	private void UpdateHumanity(float delta)
 	{
-		if (_controller.TimeScale < 1)
+		if (_controller.TimeScale < 1 && CanLoseHumanity)
 			Humanity -= Math.Abs(1 - _controller.FTimeScale) * delta * HUMANITY_LOSS_CONSTANT;
 		else
 			Humanity += delta;

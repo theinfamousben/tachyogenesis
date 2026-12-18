@@ -12,7 +12,7 @@ public sealed partial class GameManager : Node
     [Signal] public delegate void InteractKeyPressedEventHandler();
     private PlayerState _playerState;
     public KeyHint.Input InputMethod { get; private set; }
-
+    public string SaveSlot { get; private set; }
     
     public async Task WaitForAction(string[] actions = null)
     {

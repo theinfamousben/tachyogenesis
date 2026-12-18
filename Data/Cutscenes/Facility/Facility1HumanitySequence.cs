@@ -1,0 +1,36 @@
+using System.Threading.Tasks;
+using Godot;
+using Tachyogenesis.Scripts;
+
+namespace Tachyogenesis.Data.Cutscenes.Facility;
+
+public class Facility1HumanitySequence : Cutscene
+{
+    public override async Task Play(Node host)
+    {
+        if (host is not Controller controller)
+        {
+            ErrorHelper.Throw(Errors.InvalidCutsceneHost, this.ToString(), $"Type Required: {nameof(Controller)}, given: {nameof(host.GetType)}");
+            return;
+        }
+
+        EnterCutscene(controller);
+        var gameManager = controller.GameManager;
+        var dialog = controller.Dialog;
+
+        dialog.Show();
+
+        await dialog.SystemMessage("When slowing down time, your [img=32x32 region=64,0,32,32]res://Media/Images/UI/hud_icons.png[/img][color=yellow]Humanity[/color] diminishes.");
+        await gameManager.WaitForAction();
+
+        await dialog.SystemMessage("If your Humanity drops below 0, you start losing health.");
+        await gameManager.WaitForAction();
+        
+        controller.Player.CanLoseHumanity = true;
+        foreach (var node in controller.GetNodesInGroup<IFreezable>("BlockadeA"))
+            node.Frozen = false;
+        
+        dialog.Hide();
+        LeaveCutscene(controller);
+    }
+}
