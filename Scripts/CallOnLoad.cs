@@ -15,12 +15,12 @@ public class CallOnLoad(Controller host)
     };
 }
 
-internal class Levels
+file class Levels
 {
     // ReSharper disable once InconsistentNaming
     // i'm not typing _ a million times
     private readonly Controller host;
-    
+
     internal Levels(Controller host)
     {
         this.host = host;

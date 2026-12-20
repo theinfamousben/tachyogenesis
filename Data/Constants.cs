@@ -19,4 +19,5 @@ public static class Constants
 
     public const bool IS_PLAYSTATION = false;
     public static readonly Godot.Vector2 DEFAULT_CAMERA_ZOOM = new(2.0f, 2.0f);
+    public const string SAVE_DIR = "user://saves";
 }

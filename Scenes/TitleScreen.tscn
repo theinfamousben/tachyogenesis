@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://cu6tloo5xbiee" path="res://Scripts/UI/TitleScreen.cs" id="1_uebgo"]
 [ext_resource type="FontFile" uid="uid://cyowc3naqavrf" path="res://Resources/Fonts/JetBrainsMono-VariableFont_wght.ttf" id="2_emot1"]
-[ext_resource type="AudioStream" uid="uid://cx7c033vddqme" path="res://Media/Song/Tachyon.mp3" id="2_vmg2h"]
 [ext_resource type="FontFile" uid="uid://bp6s2qtrhef0i" path="res://Resources/Fonts/JetBrainsMono-Italic-VariableFont_wght.ttf" id="3_i5sur"]
 [ext_resource type="Theme" uid="uid://drgqlcidfogs1" path="res://Resources/PauseButtonTheme.tres" id="4_7whhf"]
 
@@ -78,12 +77,6 @@ offset_right = 320.0
 offset_bottom = 608.0
 theme = ExtResource("4_7whhf")
 text = "Quit"
-
-[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=1879644966]
-stream = ExtResource("2_vmg2h")
-autoplay = true
-bus = &"Music"
-parameters/looping = true
 
 [connection signal="pressed" from="ContinueGameButton" to="." method="_OnContinueGame"]
 [connection signal="pressed" from="NewGameButton" to="." method="_OnNewGame"]

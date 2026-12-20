@@ -13,7 +13,13 @@ public sealed partial class GameManager : Node
     private PlayerState _playerState;
     public KeyHint.Input InputMethod { get; private set; }
     public string SaveSlot { get; private set; }
-    
+    public MusicManager MusicManager { get; private set; }
+
+    public override void _Ready()
+    {
+        MusicManager = GetNode<MusicManager>("/root/MusicManager");
+    }
+
     public async Task WaitForAction(string[] actions = null)
     {
         actions ??= ["interact"];
@@ -39,13 +45,13 @@ public sealed partial class GameManager : Node
         {
             case InputEventMouse:
             case InputEventKey:
-                InputMethod = KeyHint.@Input.PC;
+                InputMethod = KeyHint.Input.PC;
                 break;
             case InputEventJoypadMotion:
             case InputEventJoypadButton:
                 InputMethod = Constants.IS_PLAYSTATION 
-                    ? KeyHint.@Input.PS 
-                    : KeyHint.@Input.Xbox;
+                    ? KeyHint.Input.PS 
+                    : KeyHint.Input.Xbox;
                 break;
             // Setting up PlayStation controllers requires knowing whether the connected controller *is* a PlayStation
             // controller, so it's better to just ask in the beginning which symbols to use / explicitly set it to

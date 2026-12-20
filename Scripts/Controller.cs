@@ -17,6 +17,7 @@ public partial class Controller : Node2D
 	public Player Player { get; private set; }
 	public PauseMenu PauseMenu { get; private set; }
 	public GameManager GameManager { get; private set; }
+    public MusicManager MusicManager { get; private set; }
 	
 	// ----- RANDOM VARS -----
 	public double Elapsed { get; private set; }
@@ -60,6 +61,7 @@ public partial class Controller : Node2D
 		Hud = GetNode<Hud>("CanvasLayer/Hud");
 		Player = GetNode<Player>("Player");
 		GameManager = GetNode<GameManager>("/root/GameManager");
+        MusicManager = GameManager.MusicManager;
 		
 		// ADD SIGNALS
 		Player.HealthChanged += _ => Hud.UpdateHealth(Player.Health);
@@ -80,7 +82,7 @@ public partial class Controller : Node2D
         {
             CallOnLoad.levels[CurrentMap].Invoke();
         }
-        catch (KeyNotFoundException e)
+        catch (KeyNotFoundException)
         {
             ErrorHelper.WarnOnceInScene(Errors.OnLoadMethodNotDeclared, this.ToString(), $"Map: {CurrentMap}");
         }

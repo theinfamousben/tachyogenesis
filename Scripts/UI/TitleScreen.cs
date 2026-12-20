@@ -4,6 +4,7 @@ namespace Tachyogenesis.Scripts.UI;
 
 public partial class TitleScreen : Control
 {
+    private GameManager _gameManager;
 	private Button _continueButton;
 	private Button _newGameButton;
 	private Button _loadGameButton;
@@ -12,12 +13,16 @@ public partial class TitleScreen : Control
 	
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
-	{
+    {
+        _gameManager = GetNode<GameManager>("/root/GameManager");
+        
 		_continueButton = GetNode<Button>("ContinueGameButton");
 		_newGameButton = GetNode<Button>("NewGameButton");
 		_loadGameButton = GetNode<Button>("LoadGameButton");
 		_settingsButton = GetNode<Button>("SettingsButton");
 		_quitButton = GetNode<Button>("SettingsButton");
+        
+        _gameManager.MusicManager.RequestPlay("res://Media/Song/Tachyon.mp3");
 	}
 
 	private void _OnContinueGame()
@@ -42,6 +47,7 @@ public partial class TitleScreen : Control
 
 	private void _OnNewGame()
 	{
+        _gameManager.MusicManager.Stop();
 		GetTree().ChangeSceneToFile("res://Scenes/Intro.tscn");
 	}
 }
