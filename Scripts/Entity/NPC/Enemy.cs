@@ -8,14 +8,15 @@ public partial class Enemy : NPC
 {
 	public float DetectionRange { get; set; } = 600.0f;
 	public float AttackRange { get; set; } = 40.0f;
-	public float MoveSpeed { get; set; } = 150.0f;
+	public float MoveSpeed { get; set; } = 100.0f;
 	public float AttackCooldown { get; set; } = 2.0f;
-	public float AttackDmg { get; set; } = 1.0f;
+	public float AttackDmg { get; set; } = 3.0f;
+    public bool Hostile { get; set; } = true;
 
 	public bool HasTarget { get; private set; }
 
-	private CoordHist coordHist;
-	private double attackTimer;
+	private CoordHist _coordHist;
+	private double _attackTimer;
 
 	public Enemy()
 	{
@@ -27,14 +28,14 @@ public partial class Enemy : NPC
 	{
 		AddToGroup("Enemy");
 		base._Ready();
-		coordHist = new CoordHist(Position);
+		_coordHist = new CoordHist(Position);
 	}
 
 	public override void _Process(double delta)
 	{
 		if (Controller?.TimeScale > 0)
 		{
-			coordHist.Add(new CoordinatePair(Position.X, Position.Y, Controller.Elapsed));
+			_coordHist.Add(new CoordinatePair(Position.X, Position.Y, Controller.Elapsed));
 		}
 	}
 
@@ -49,17 +50,17 @@ public partial class Enemy : NPC
 		if (Controller.TimeScale < 0)
 		{
 			HasTarget = false;
-			var snapshot = coordHist.GetLatestAtOrBefore(Controller.Elapsed);
+			var snapshot = _coordHist.GetLatestAtOrBefore(Controller.Elapsed);
 			if (snapshot is not { } position) return;
 
 			Position = new Vector2(position.x, position.y);
-			coordHist.RemoveAfter(Controller.Elapsed);
+			_coordHist.RemoveAfter(Controller.Elapsed);
 			return;
 		}
 
-		var physicsDelta = (float)delta;
-		Velocity += GetGravity() * physicsDelta * (float)Controller.TimeScale;
-		attackTimer = Mathf.Max(0.0f, (float)(attackTimer - delta));
+		float physicsDelta = (float)delta;
+		Velocity += GetGravity() * physicsDelta * Controller.FTimeScale;
+		_attackTimer = Mathf.Max(0.0d, _attackTimer - delta);
 		ScoutPlayer();
 
 		if (HasTarget)
@@ -68,17 +69,13 @@ public partial class Enemy : NPC
 		}
 		else
 		{
-			Velocity = new Vector2(
-				Mathf.MoveToward(Velocity.X, 0.0f, MoveSpeed * physicsDelta * (float)Controller.TimeScale),
-				Velocity.Y);
+			Velocity = new Vector2(Mathf.MoveToward(Velocity.X, 0.0f, MoveSpeed * physicsDelta * Controller.FTimeScale), Velocity.Y);
 		}
 
-		if (HasTarget &&
-			GlobalPosition.DistanceTo(Controller.Player.GlobalPosition) <= AttackRange &&
-			attackTimer <= 0.0)
+		if (HasTarget && GlobalPosition.DistanceTo(Controller.Player.GlobalPosition) <= AttackRange && _attackTimer <= 0.0)
 		{
 			Attack();
-			attackTimer = Mathf.Max(0.01f, AttackCooldown);
+			_attackTimer = Mathf.Max(0.01f, AttackCooldown);
 		}
 
 		MoveAndSlide();
@@ -86,8 +83,7 @@ public partial class Enemy : NPC
 
 	protected virtual void ScoutPlayer()
 	{
-		HasTarget = GlobalPosition.DistanceTo(Controller.Player.GlobalPosition) <=
-					Mathf.Max(0.0f, DetectionRange);
+		HasTarget = GlobalPosition.DistanceTo(Controller.Player.GlobalPosition) <= Mathf.Max(0.0f, DetectionRange) && Hostile;
 	}
 
 	protected virtual void TargetPlayer()
@@ -97,13 +93,14 @@ public partial class Enemy : NPC
 		var playerPosition = Controller.Player.GlobalPosition;
 		if (GlobalPosition.DistanceTo(playerPosition) > AttackRange)
 		{
-			Velocity = new Vector2(
-				Mathf.MoveToward(
-					Velocity.X,
-					Mathf.Sign(playerPosition.X - GlobalPosition.X) * Mathf.Max(0.0f, MoveSpeed),
-					Mathf.Max(0.0f, MoveSpeed) * (float)GetPhysicsProcessDeltaTime()),
-				Velocity.Y);
-		}
+			// Velocity = new Vector2(Mathf.MoveToward(Velocity.X, Mathf.Sign(playerPosition.X - GlobalPosition.X) * Mathf.Max(0.0f, MoveSpeed), Mathf.Max(0.0f, MoveSpeed) * (float)GetPhysicsProcessDeltaTime()), Velocity.Y);
+
+            Vector2 velocity = Velocity;
+            Vector2 dir = new(Mathf.Sign(playerPosition.X - GlobalPosition.X), 0);
+            velocity.X = dir.X * MoveSpeed;
+            Velocity = velocity;
+
+        }
 		else
 		{
 			Velocity = new Vector2(0.0f, Velocity.Y);

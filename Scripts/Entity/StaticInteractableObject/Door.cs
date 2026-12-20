@@ -4,6 +4,9 @@ using Godot;
 
 namespace Tachyogenesis.Scripts.Entity.StaticInteractableObject;
 
+/// <summary>
+/// A door. :3
+/// </summary>
 public partial class Door : StaticInteractableObject
 {
 	// --- Bools ---
@@ -18,7 +21,7 @@ public partial class Door : StaticInteractableObject
 	// --- Nodes ---
 	private CollisionShape2D _collisionShape;
 
-    public Dictionary<(DoorSkin skin, DoorType type, bool open), int> SpriteFrameFromDoor = new()
+    private readonly Dictionary<(DoorSkin skin, DoorType type, bool open), int> _spriteFrameFromDoor = new()
     {
         { (DoorSkin.Facility, DoorType.Default, false), 0 },
         { (DoorSkin.Facility, DoorType.Default, true), 1 },
@@ -60,13 +63,13 @@ public partial class Door : StaticInteractableObject
 
 	public void Open()
     {
-        Sprite.Frame = SpriteFrameFromDoor[(DoorSkin, DoorType, true)];
+        Sprite.Frame = _spriteFrameFromDoor[(DoorSkin, DoorType, true)];
         SetCollision(false);
 	}
 
 	public void Close()
     {
-        Sprite.Frame = SpriteFrameFromDoor[(DoorSkin, DoorType, false)];
+        Sprite.Frame = _spriteFrameFromDoor[(DoorSkin, DoorType, false)];
         SetCollision(true);
 	}
 

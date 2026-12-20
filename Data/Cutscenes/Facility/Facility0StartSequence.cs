@@ -7,6 +7,9 @@ using Tachyogenesis.Types;
 
 namespace Tachyogenesis.Data.Cutscenes.Facility;
 
+/// <summary>
+/// The Cutscene that plays after the Intro is done to teach basic movement and interacting
+/// </summary>
 public class Facility0StartSequence : Cutscene
 {
     public override async Task Play(Node host)

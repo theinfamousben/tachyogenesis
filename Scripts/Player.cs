@@ -32,8 +32,8 @@ public partial class Player : CharacterBody2D
 	public float JumpVelocity { get; private set; } = -400.0f;
 	private Vector2 _direction = new(1, 0);
 	private Vector2 _reach = new(100, 0);
-	private Vector2 _origin;
-	private CoordHist _coordHist;
+	// private Vector2 _origin;
+	// private CoordHist _coordHist;
 	public bool MovementBlocked { get; set; } = false;
     private bool _canWallJump;
     
@@ -79,6 +79,7 @@ public partial class Player : CharacterBody2D
 	
 	// ----- MISC -----
 	public Inventory inventory = new();
+    public Vector2 SpawnPoint { get; set; }
 
 	/*
 	 * #######
@@ -91,8 +92,9 @@ public partial class Player : CharacterBody2D
 	{
 		_controller = GetNode<Controller>("/root/Controller");
 		_sprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
-		_origin = Position;
-		_coordHist = new CoordHist(_origin);
+		// _origin = Position;
+		// _coordHist = new CoordHist(_origin);
+        SpawnPoint = Position;
 		Health = MaxHealth; // in case controller isn't called for some reason
 		Humanity = MaxHumanity;
 	}
@@ -165,7 +167,7 @@ public partial class Player : CharacterBody2D
 
 		Velocity = velocity;
 		MoveAndSlide();
-		_coordHist.Add(new CoordinatePair(Position.X, Position.Y, _controller.Elapsed));
+		// _coordHist.Add(new CoordinatePair(Position.X, Position.Y, _controller.Elapsed));
 
 		if (Position.Y > 5000) Die();
 	}
@@ -234,9 +236,14 @@ public partial class Player : CharacterBody2D
 	}
 	
 	// ----- MOVEMENT -----
-	private void UpdateDirection() => _sprite.FlipH = _direction.X < 0;
+	private void UpdateDirection() => _sprite.FlipH = _direction.X switch
+    {
+        < 0 => true,
+        > 0 => false,
+        _ => _sprite.FlipH
+    };
 
-	private bool CanMove()
+    private bool CanMove()
 	{
 		return !( MovementBlocked || IsDead);
 	}
@@ -456,7 +463,7 @@ public partial class Player : CharacterBody2D
 
 		float d = 0;
 		
-		// Iterate through all equipped items / armor / active effects and add applicable defense
+		// TODO: Iterate through all equipped items / armor / active effects and add applicable defense
 
 		return d;
 	}

@@ -6,6 +6,9 @@ using Tachyogenesis.Scripts.Entity.StaticInteractableObject;
 
 namespace Tachyogenesis.Data.Cutscenes.Facility;
 
+/// <summary>
+/// The cutscene that plays upon picking up the Tachyokinetic Converter
+/// </summary>
 public class Facility0TachyoKinSequence : Cutscene
 {
 	public override async Task Play(Node host)

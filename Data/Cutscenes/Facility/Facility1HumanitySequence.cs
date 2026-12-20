@@ -4,6 +4,9 @@ using Tachyogenesis.Scripts;
 
 namespace Tachyogenesis.Data.Cutscenes.Facility;
 
+/// <summary>
+/// The Cutscene that plays in Level 1 to teach about Humanity
+/// </summary>
 public class Facility1HumanitySequence : Cutscene
 {
     public override async Task Play(Node host)

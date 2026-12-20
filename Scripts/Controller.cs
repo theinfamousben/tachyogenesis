@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Tachyogenesis.Data;
 using Tachyogenesis.Scripts.UI;
 using Tachyogenesis.Types;
 
@@ -70,17 +71,19 @@ public partial class Controller : Node2D
         // Show CanvasLayer, in case it was hidden in the editor
 		GetNode<CanvasLayer>("CanvasLayer").Show();
 		Dialog.Hide();
-		try
-		{
-			CallOnLoad.levels[CurrentMap].Invoke();
-		}
-		catch (KeyNotFoundException e)
-		{
-			ErrorHelper.WarnOnceInScene(Errors.OnLoadMethodNotDeclared, this.ToString(), $"Map: {CurrentMap}");
-		}
+        Camera.Zoom = Constants.DEFAULT_CAMERA_ZOOM;
 		
 		ResumeGame(); // call to hide Pause Menu
 		Hud.Init(Player.Health);
+        
+        try
+        {
+            CallOnLoad.levels[CurrentMap].Invoke();
+        }
+        catch (KeyNotFoundException e)
+        {
+            ErrorHelper.WarnOnceInScene(Errors.OnLoadMethodNotDeclared, this.ToString(), $"Map: {CurrentMap}");
+        }
     }
 	
 	public override void _Process(double delta)
@@ -149,8 +152,8 @@ public partial class Controller : Node2D
     {
         List<IFreezable> objects =
         [
-            .. GetTree().GetNodesInGroup("Entity").Cast<IFreezable>(),
-            .. GetTree().GetNodesInGroup("PhysicsObject").Cast<IFreezable>()
+            .. GetNodesInGroup<IFreezable>("Entity"),
+            .. GetNodesInGroup<IFreezable>("PhysicsObject")
         ];
 
         foreach (var o in objects)
@@ -163,8 +166,8 @@ public partial class Controller : Node2D
     {
         List<IFreezable> objects =
         [
-            .. GetTree().GetNodesInGroup("Entity").Cast<IFreezable>(),
-            .. GetTree().GetNodesInGroup("PhysicsObject").Cast<IFreezable>()
+            .. GetNodesInGroup<IFreezable>("Entity"),
+            .. GetNodesInGroup<IFreezable>("PhysicsObject"),
         ];
 
         foreach (var o in objects)
@@ -173,6 +176,6 @@ public partial class Controller : Node2D
         }
     }
 
-    public List<T> GetNodesInGroup<T>(string group) =>
+    public List<T> GetNodesInGroup<T>(StringName group) =>
         [.. GetTree().GetNodesInGroup(group).Cast<T>()];
 }

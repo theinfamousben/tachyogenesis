@@ -4,6 +4,9 @@ using Tachyogenesis.Scripts;
 
 namespace Tachyogenesis.Data.Cutscenes;
 
+/// <summary>
+/// The Cutscene that plays uponn starting a new game
+/// </summary>
 public class IntroSequence : Cutscene
 {
     public override async Task Play(Node host)

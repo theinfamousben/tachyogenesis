@@ -23,7 +23,6 @@ namespace Tachyogenesis.Scripts.Entity;
 public partial class Entity : CharacterBody2D, IFreezable
 {
     public bool Interactable { get; protected init; }
-    public bool InteractableHeld { get; protected init; }
     public float Health { get; private set; }
     public float MaxHealth { get; protected init; }
     public bool Invincible { get; set; }
@@ -34,7 +33,6 @@ public partial class Entity : CharacterBody2D, IFreezable
     public AnimatedSprite2D Sprite { get; protected set; }
     public ShaderMaterial ShaderMaterial { get; protected set; }
 
-    public float HeldInteractTimeout { get; protected init; } = 1;
     private bool _outlineEnabled = true;
     private float _interactTimer;
 
@@ -61,15 +59,6 @@ public partial class Entity : CharacterBody2D, IFreezable
     public override void _Process(double delta)
     {
         if (Frozen) return;
-        if (InteractableHeld) HeldProcess(delta);
-    }
-
-    public virtual void HeldProcess(double delta)
-    {
-        if (Input.IsActionPressed("interact"))
-        {
-            
-        }
     }
     
 
@@ -90,8 +79,6 @@ public partial class Entity : CharacterBody2D, IFreezable
     public virtual void Die() => QueueFree();
 
     public virtual void Interact() { }
-
-    public virtual void InteractHeld() { }
 
     public virtual void SetOutline(bool enabled, Color? pColor = null, bool showBorder = true, bool showHint = true)
     {

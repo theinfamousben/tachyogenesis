@@ -16,8 +16,9 @@ public partial class DialogBox : Control
 	private const float FastForwardMultiplier = 4.0f;
 	private bool _fastForward;
     private GameManager _gameManager;
+    private static readonly string[] Punctuation = [".", ";", "-", "!", "?"];
 
-	public override void _Ready()
+    public override void _Ready()
 	{
 		_dialogText = GetNode<RichTextLabel>("Message");
 		_authorText = GetNode<RichTextLabel>("AuthorContainer/Author");
@@ -63,7 +64,7 @@ public partial class DialogBox : Control
 		{
 			if (!_typing) break;
 			_dialogText.VisibleCharacters = i + 1;
-			float time = new[] {".", ";", "-", "!", "?"}.Contains(message[i].ToString()) 
+			float time = Punctuation.Contains(message[i].ToString()) 
 				? delta * 3 
 				: delta ;
 			await _gameManager.WaitForSeconds(time / (_fastForward ? FastForwardMultiplier : 1));

@@ -11,6 +11,7 @@ public class CallOnLoad(Controller host)
     {
         { "facility_0", new Levels(host).Facility0 },
         { "facility_1", new Levels(host).Facility1 },
+        { "facility_2", new Levels(host).Facility2 },
     };
 }
 
@@ -27,6 +28,16 @@ internal class Levels
     
     // ----- FACILITY -----
 
+    // An override for if directly spawning into the level as 
+    // to not softlock the player.
+    private void FacilityHandleDirectStart()
+    {
+        if (host.GameManager.GetPlayerState() is not null) return;
+        host.Player.inventory.hasTachyoConverter = true;
+        host.Hud.timeScaleContainer.Show();
+    }
+    
+    
     internal void Facility0()
     {
         // _host.Hud.timeScaleContainer.Hide();
@@ -38,13 +49,7 @@ internal class Levels
 
     internal void Facility1()
     {
-        // An override for if directly spawning into the level as 
-        // to not softlock the player.
-        if (host.GameManager.GetPlayerState() == null)
-        {
-            host.Player.inventory.hasTachyoConverter = true;
-            host.Hud.timeScaleContainer.Show();
-        }
+        FacilityHandleDirectStart();
 
         host.Player.CanLoseHumanity = false;
         foreach (var node in host.GetNodesInGroup<IFreezable>("BlockadeA"))
@@ -53,5 +58,10 @@ internal class Levels
             node.Frozen = true;
         
         _ = new Facility1HumanitySequence().Play(host);
+    }
+
+    internal void Facility2()
+    {
+        FacilityHandleDirectStart();
     }
 }
