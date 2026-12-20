@@ -5,33 +5,33 @@ namespace Tachyogenesis.Scripts.UI;
 
 public partial class Hud : Control
 {
-	public Controller controller;
+	public Controller Controller;
 
-	public Node2D healthContainer;
-	public RichTextLabel healthLabel;
+	public Node2D HealthContainer;
+	public RichTextLabel HealthLabel;
 
-	public Node2D timeScaleContainer;
-	public Label timeScaleLabel;
+	public Node2D TimeScaleContainer;
+	public Label TimeScaleLabel;
 
-	public Node2D humanityContainer;
-	public RichTextLabel humanityLabel;
+	public Node2D HumanityContainer;
+	public RichTextLabel HumanityLabel;
 	
-	public Label elapsedTimeLabel;
+	public Label ElapsedTimeLabel;
 	
 	public override void _Ready()
 	{
-		controller = GetNode<Controller>("/root/Controller");
+		Controller = GetNode<Controller>("/root/Controller");
 
-		healthContainer = GetNode<Node2D>("Health");
-		healthLabel = GetNode<RichTextLabel>("Health/HealthText");
+		HealthContainer = GetNode<Node2D>("Health");
+		HealthLabel = GetNode<RichTextLabel>("Health/HealthText");
 
-		timeScaleContainer = GetNode<Node2D>("TimeScale");
-		timeScaleLabel = GetNode<Label>("TimeScale/TimeScaleText");
+		TimeScaleContainer = GetNode<Node2D>("TimeScale");
+		TimeScaleLabel = GetNode<Label>("TimeScale/TimeScaleText");
 
-		humanityContainer = GetNode<Node2D>("Humanity");
-		humanityLabel = GetNode<RichTextLabel>("Humanity/HumanityText");
+		HumanityContainer = GetNode<Node2D>("Humanity");
+		HumanityLabel = GetNode<RichTextLabel>("Humanity/HumanityText");
 		
-		elapsedTimeLabel = GetNode<Label>("ElapsedTime");
+		ElapsedTimeLabel = GetNode<Label>("ElapsedTime");
 	}
 
 	public override void _Process(double delta)
@@ -42,17 +42,17 @@ public partial class Hud : Control
 	// HUD Stuff that needs to get updated every tick
 	private void UpdateHud()
 	{
-		timeScaleLabel.Text = FormatTimeScale(controller.TimeScale);
-		elapsedTimeLabel.Text = FormatElapsedTime(controller.Elapsed);
-		humanityLabel.Text = FormatHumanity(controller.Player.Humanity);
+		TimeScaleLabel.Text = FormatTimeScale(Controller.TimeScale);
+		ElapsedTimeLabel.Text = FormatElapsedTime(Controller.Elapsed);
+		HumanityLabel.Text = FormatHumanity(Controller.Player.Humanity);
 	}
 
 	public void Init(float playerHealth)
 	{
-		if (!controller.Player.inventory.hasTachyoConverter)
+		if (!Controller.Player.Inventory.HasTachyoConverter)
 		{
-			timeScaleContainer.Hide();
-			humanityContainer.Hide();
+			TimeScaleContainer.Hide();
+			HumanityContainer.Hide();
 		}
 		
 		UpdateHud();
@@ -91,5 +91,5 @@ public partial class Hud : Control
 		return $"{part}";
 	} 
 
-	public void UpdateHealth(float health) => healthLabel.Text = FormatHealth(health);
+	public void UpdateHealth(float health) => HealthLabel.Text = FormatHealth(health);
 }

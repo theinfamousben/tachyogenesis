@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://dfl57ag2of8xt"]
+
+[ext_resource type="Script" uid="uid://dayuomn24flel" path="res://Scripts/Entity/StaticInteractableObject/SaveLevelThingy.cs" id="1_3ry50"]
+[ext_resource type="Texture2D" uid="uid://bwsl02fxigxt2" path="res://icon.svg" id="1_tetd5"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_ega07"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_tetd5")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="CharacterBody2D" type="CharacterBody2D" unique_id=761313034]
+script = ExtResource("1_3ry50")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1039184105]
+scale = Vector2(0.25, 0.25)
+sprite_frames = SubResource("SpriteFrames_ega07")

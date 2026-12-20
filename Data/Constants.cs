@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using System.Numerics;
+using Godot;
 using Tachyogenesis.Types;
 // ReSharper disable InconsistentNaming
 
@@ -10,14 +10,18 @@ namespace Tachyogenesis.Data;
 /// </summary>
 public static class Constants
 {
-    // ReSharper disable once InconsistentNaming
     public static readonly Dictionary<string, CoordinateRange> MAX_CAMERA_CLAMPS = new()
     {
-        // { "facility_0", new CoordinateRange( 0, float.MaxValue,16, 1000 )},
-        // { "facility_1", new CoordinateRange( 0, float.MaxValue, 16, float.MaxValue )}
+        // { "facility_0", new CoordinateRange(0, float.MaxValue,16, 1000) },
+        // { "facility_1", new CoordinateRange(0, float.MaxValue, 16, float.MaxValue) }
+    };
+
+    public static readonly Dictionary<string, Vector2> SPAWNPOINT_LOCATIONS = new()
+    {
+	    { "facility_2_spawn0", new Vector2(-144f, -16f) }
     };
 
     public const bool IS_PLAYSTATION = false;
-    public static readonly Godot.Vector2 DEFAULT_CAMERA_ZOOM = new(2.0f, 2.0f);
+    public static readonly Vector2 DEFAULT_CAMERA_ZOOM = new(2.0f, 2.0f);
     public const string SAVE_DIR = "user://saves";
 }

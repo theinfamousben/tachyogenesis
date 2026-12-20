@@ -1,3 +1,4 @@
+using System;
 using Godot;
 
 namespace Tachyogenesis.Scripts.UI;
@@ -28,7 +29,13 @@ public partial class PauseMenu : Control
 
 	private void OnQuitButton()
 	{
-		GetTree().Quit();
+		Modal.Create(
+			this,
+			"Confirm Quit",
+			"Are you sure you want to quit?",
+			
+			(() => GetTree().Quit(), "Yes"), 
+			(static () => { }, "No"));
 	}
 
 	private void OnSettingsButton()

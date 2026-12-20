@@ -5,8 +5,8 @@ namespace Tachyogenesis.Scripts.PhysicsObject;
 
 public partial class PhysicsObject : RigidBody2D, IFreezable
 {
-    protected Controller controller;
-    protected Vector2 origin;
+    protected Controller Controller;
+    protected Vector2 Origin;
     public Vector2 Velocity { get; set; }
     public CoordHist CoordHist { get; protected set; }
     public bool Frozen { get; set; }
@@ -14,10 +14,10 @@ public partial class PhysicsObject : RigidBody2D, IFreezable
     public override void _Ready()
     {
         AddToGroup("PhysicsObject");
-        origin = Position;
-        CoordHist = new CoordHist(origin);
+        Origin = Position;
+        CoordHist = new CoordHist(Origin);
         Velocity = Vector2.Zero;
-        controller = GetNode<Controller>("/root/Controller");
+        Controller = GetNode<Controller>("/root/Controller");
     }
 
     public override void _Process(double delta) { }

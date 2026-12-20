@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Godot;
 using Tachyogenesis.Data;
@@ -10,9 +11,11 @@ namespace Tachyogenesis.Scripts;
 public sealed partial class GameManager : Node
 {
     [Signal] public delegate void InteractKeyPressedEventHandler();
+    [Signal] public delegate void PreSaveMethodEventHandler();
     private PlayerState _playerState;
     public KeyHint.Input InputMethod { get; private set; }
     public string SaveSlot { get; private set; }
+    public string SpawnpointId { get; private set; }
     public MusicManager MusicManager { get; private set; }
 
     public override void _Ready()
@@ -57,6 +60,74 @@ public sealed partial class GameManager : Node
             // controller, so it's better to just ask in the beginning which symbols to use / explicitly set it to
             // PlayStation in the PlayStation version via Constants
         }
+    }
+
+    public void SaveGame(string spawnpointId, string saveName = "savegame")
+    {
+	    var controller = GetNodeOrNull<Controller>("/root/Controller");
+	    if (controller is null) throw new Exception("shit"); //todo: better name ;-;
+	    
+	    saveName += ".sav";
+
+	    SaveData data = new()
+	    {
+			PlayerState = GetPlayerState(),
+			Map = controller.CurrentMap,
+			SpawnpointId = spawnpointId,
+			Version = ProjectSettings.GetSetting("application/config/version").ToString()
+	    };
+
+	    if (!DirAccess.DirExistsAbsolute(ProjectSettings.GlobalizePath($"user://{Constants.SAVE_DIR}")))
+		    DirAccess.MakeDirAbsolute(ProjectSettings.GlobalizePath($"user://{Constants.SAVE_DIR}"));
+	    
+	    using var saveFile = FileAccess.Open($"user://{Constants.SAVE_DIR}/{saveName}", FileAccess.ModeFlags.Write);
+
+	    saveFile.StoreLine(JsonSerializer.Serialize(data));
+    }
+
+    public void LoadGame(string saveName)
+    {
+	    if (string.IsNullOrWhiteSpace(saveName)) return;
+
+	    saveName = saveName.TrimSuffix(".sav");
+	    var savePath = $"{Constants.SAVE_DIR}/{saveName}.sav";
+	    if (!FileAccess.FileExists(savePath)) return;
+
+	    using var saveFile = FileAccess.Open(savePath, FileAccess.ModeFlags.Read);
+	    if (saveFile is null) return;
+
+	    SaveData saveData;
+	    try
+	    {
+		    saveData = JsonSerializer.Deserialize<SaveData>(saveFile.GetLine());
+	    }
+	    catch (JsonException)
+	    {
+		    return;
+	    }
+	    if (saveData is null ||
+	        string.IsNullOrWhiteSpace(saveData.Map) ||
+	        string.IsNullOrWhiteSpace(saveData.SpawnpointId))
+	    {
+		    return;
+	    }
+
+	    var mapParts = saveData.Map.Split('_', 2);
+	    if (mapParts.Length != 2 ||
+	        string.IsNullOrWhiteSpace(mapParts[0]) ||
+	        string.IsNullOrWhiteSpace(mapParts[1]))
+	    {
+		    return;
+	    }
+
+	    SaveSlot = saveName;
+	    SpawnpointId = saveData.SpawnpointId;
+	    SetPlayerState(saveData.PlayerState);
+
+	    GetTree().ChangeSceneToFile(
+		    $"res://Scenes/Map/{mapParts[0]}/{mapParts[1]}.tscn");
+
+	    GetNode<Controller>("/root/Controller").Player.Position = Constants.SPAWNPOINT_LOCATIONS[SpawnpointId];
     }
     
     

@@ -2,9 +2,9 @@ namespace Tachyogenesis.Types;
 
 public class Item
 {
-    public string name;
-    public ItemClass itemClass;
-    public short amount; // uhhh herr enzmann wir können auch shorts benutzen
+    public string Name;
+    public ItemClass ItemClass;
+    public short Amount; // uhhh herr enzmann wir können auch shorts benutzen
 
     public Item()
     {
@@ -16,9 +16,9 @@ public class Food : Item
 {
     public Food(string name, short amount = 0)
     {
-        itemClass = ItemClass.Food;
-        this.name = name;
-        this.amount = amount;
+        ItemClass = ItemClass.Food;
+        this.Name = name;
+        this.Amount = amount;
     }
 }
 

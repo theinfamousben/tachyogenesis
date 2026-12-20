@@ -47,8 +47,8 @@ public partial class Player : CharacterBody2D
 		set => _health = Math.Clamp(value, 0, MaxHealth);
 	}
 	public float MaxHealth { get; private init; } = 100f;
-	public float timeSinceLastDamaged = 0;
-	public float regenTimer;
+	public float TimeSinceLastDamaged = 0;
+	public float RegenTimer;
     public float RegenThreshold { get; private init; } = 10;
     
     // ----- COMBAT -----
@@ -64,7 +64,7 @@ public partial class Player : CharacterBody2D
 	}
 	public float MaxHumanity { get; private init; } = 50f;
 	public const float HUMANITY_LOSS_CONSTANT = 1f;
-	public float zeroHumanityHealthTimer;
+	public float ZeroHumanityHealthTimer;
     public bool CanLoseHumanity { get; set; } = true;
 	
 	// ----- TIME MANIPULATION ----
@@ -78,7 +78,7 @@ public partial class Player : CharacterBody2D
 	// you'd think this is easy
 	
 	// ----- MISC -----
-	public Inventory inventory = new();
+	public Inventory Inventory = new();
     public Vector2 SpawnPoint { get; set; }
 
 	/*
@@ -101,8 +101,8 @@ public partial class Player : CharacterBody2D
 
 	public override void _Process(double delta)
 	{
-		zeroHumanityHealthTimer += (float)delta;
-		timeSinceLastDamaged += (float)delta;
+		ZeroHumanityHealthTimer += (float)delta;
+		TimeSinceLastDamaged += (float)delta;
 		
 		UpdateTimeScale(delta);
 		ProcessCameraMovement();
@@ -189,7 +189,7 @@ public partial class Player : CharacterBody2D
 			@event.IsActionPressed("time_down") && 
 			!_slowdownHeld && 
 			!_speedupHeld && 
-			inventory.hasTachyoConverter
+			Inventory.HasTachyoConverter
 		)
 		{
 			_slowdownHeld = true;
@@ -214,7 +214,7 @@ public partial class Player : CharacterBody2D
 			@event.IsActionPressed("time_up") && 
 			!_speedupHeld && 
 			!_slowdownHeld && 
-			inventory.hasTachyoConverter
+			Inventory.HasTachyoConverter
 		)
 		{
 			_speedupHeld = true;
@@ -263,8 +263,8 @@ public partial class Player : CharacterBody2D
 
 		_controller.Camera.Position = new Vector2
 		(
-			Mathf.Clamp (Position.X, clamps.x1, clamps.x2),
-			Mathf.Clamp (Position.Y, clamps.y1, clamps.y2)
+			Mathf.Clamp (Position.X, clamps.X1, clamps.X2),
+			Mathf.Clamp (Position.Y, clamps.Y1, clamps.Y2)
 		);
 	}
 	
@@ -420,12 +420,12 @@ public partial class Player : CharacterBody2D
 			Humanity += delta;
 
         // ReSharper disable once CompareOfFloatsByEqualityOperator
-        if (Humanity == MaxHumanity) zeroHumanityHealthTimer = 0;
+        if (Humanity == MaxHumanity) ZeroHumanityHealthTimer = 0;
 
-		if (_humanity <= 0 && zeroHumanityHealthTimer >= 1) // cooldown
+		if (_humanity <= 0 && ZeroHumanityHealthTimer >= 1) // cooldown
 		{
 			TakeDamage(3f);
-			zeroHumanityHealthTimer = 0;
+			ZeroHumanityHealthTimer = 0;
 		}
 	}
 
@@ -433,7 +433,7 @@ public partial class Player : CharacterBody2D
 	{
 		if (IsDead) return;
 
-		if (newHealth < Health) timeSinceLastDamaged = 0f;
+		if (newHealth < Health) TimeSinceLastDamaged = 0f;
 		Health = newHealth;
 		EmitSignalHealthChanged(Health);
 			
@@ -446,7 +446,7 @@ public partial class Player : CharacterBody2D
     {
         if (Invincible) return;
         
-		timeSinceLastDamaged = 0;
+		TimeSinceLastDamaged = 0;
 		
 		// Stops the player from healing if Defense > Damage
 		ChangeHealth(Mathf.Min(0, -dmg + CalculateDefense(damageType))); 
@@ -488,14 +488,14 @@ public partial class Player : CharacterBody2D
 
 	public void UpdateRegeneration(float delta)
 	{
-		if (!(timeSinceLastDamaged >= RegenThreshold)) return;
-		if (regenTimer >= 2.5f)
+		if (!(TimeSinceLastDamaged >= RegenThreshold)) return;
+		if (RegenTimer >= 2.5f)
 		{
 			Heal(3f);
-			regenTimer = 0;
+			RegenTimer = 0;
 		}
 
-		regenTimer += delta;
+		RegenTimer += delta;
 	}
 
 	// attack stuff goes here;

@@ -8,6 +8,9 @@ using Tachyogenesis.Types;
 
 namespace Tachyogenesis.Scripts;
 
+/// <summary>
+/// The Head Class for a given Map Level.
+/// </summary>
 public partial class Controller : Node2D
 {
 	// ----- NODES -----
@@ -17,8 +20,9 @@ public partial class Controller : Node2D
 	public Player Player { get; private set; }
 	public PauseMenu PauseMenu { get; private set; }
 	public GameManager GameManager { get; private set; }
-    public MusicManager MusicManager { get; private set; }
-	
+	public MusicManager MusicManager { get; private set; }
+	public CanvasLayer CanvasLayer { get; private set; }
+
 	// ----- RANDOM VARS -----
 	public double Elapsed { get; private set; }
 	private double _timeScale;
@@ -27,9 +31,9 @@ public partial class Controller : Node2D
 		get => _timeScale;
 		set => _timeScale = Math.Clamp(value, -1D, 1D);
 	}
-    
-    // i don't wanna cast to float every time ok
-	public float FTimeScale 
+
+	// i don't wanna cast to float every time ok
+	public float FTimeScale
 	{
 		get => (float)TimeScale;
 		set => TimeScale = value;
@@ -40,20 +44,20 @@ public partial class Controller : Node2D
 	// ----- GAME BOOLS -----
 	public bool InCutscene { get; set; }
 	public bool InPauseMenu { get; private set; }
-	
+
 	// ----- CONSTRUCTOR -----
 	public Controller()
 	{
 		CallOnLoad = new CallOnLoad(this);
 	}
-	
+
 	// ----- METHODS -----
 	public override void _Ready()
 	{
 		TimeScale = 1D;
 		Elapsed = 0D;
 		CurrentMap = $"{GetSceneFilePath().Split("/")[^2].ToLower()}_{GetSceneFilePath().Split("/")[^1].TrimSuffix(".tscn")}";
-		
+
 		// SET UP NODES
 		PauseMenu = GetNode<PauseMenu>("CanvasLayer/PauseMenu");
 		Camera = GetNode<Camera2D>("Camera2D");
@@ -61,33 +65,43 @@ public partial class Controller : Node2D
 		Hud = GetNode<Hud>("CanvasLayer/Hud");
 		Player = GetNode<Player>("Player");
 		GameManager = GetNode<GameManager>("/root/GameManager");
-        MusicManager = GameManager.MusicManager;
-		
+		CanvasLayer = GetNode<CanvasLayer>("CanvasLayer");
+		MusicManager = GameManager.MusicManager;
+
 		// ADD SIGNALS
 		Player.HealthChanged += _ => Hud.UpdateHealth(Player.Health);
-        
+
 		Player.Health = Player.MaxHealth;
 		var playerState = GameManager.GetPlayerState();
 		if (playerState is not null) LoadPlayerState(playerState);
-        
-        // Show CanvasLayer, in case it was hidden in the editor
-		GetNode<CanvasLayer>("CanvasLayer").Show();
+		if (!string.IsNullOrEmpty(GameManager.SpawnpointId))
+		{
+			var spawnpointKey = $"{CurrentMap}_{GameManager.SpawnpointId}";
+			if (Constants.SPAWNPOINT_LOCATIONS.TryGetValue(spawnpointKey, out var spawnpoint))
+			{
+				Player.Position = new Godot.Vector2(spawnpoint.X, spawnpoint.Y);
+				Player.SpawnPoint = Player.Position;
+			}
+		}
+
+		// Show CanvasLayer, in case it was hidden in the editor
+		CanvasLayer.Show();
 		Dialog.Hide();
-        Camera.Zoom = Constants.DEFAULT_CAMERA_ZOOM;
-		
+		Camera.Zoom = Constants.DEFAULT_CAMERA_ZOOM;
+
 		ResumeGame(); // call to hide Pause Menu
 		Hud.Init(Player.Health);
-        
-        try
-        {
-            CallOnLoad.levels[CurrentMap].Invoke();
-        }
-        catch (KeyNotFoundException)
-        {
-            ErrorHelper.WarnOnceInScene(Errors.OnLoadMethodNotDeclared, this.ToString(), $"Map: {CurrentMap}");
-        }
-    }
-	
+
+		try
+		{
+			CallOnLoad.Levels[CurrentMap].Invoke();
+		}
+		catch (KeyNotFoundException)
+		{
+			ErrorHelper.WarnOnceInScene(Errors.OnLoadMethodNotDeclared, this.ToString(), $"Map: {CurrentMap}");
+		}
+	}
+
 	public override void _Process(double delta)
 	{
 		Elapsed += delta * Math.Sign(TimeScale);
@@ -109,11 +123,11 @@ public partial class Controller : Node2D
 
 	public void LoadPlayerState(PlayerState state)
 	{
-		Player.Health = state.health;
-		Player.Humanity = state.humanity;
-		Player.inventory = state.inventory;
+		Player.Health = state.Health;
+		Player.Humanity = state.Humanity;
+		Player.Inventory = state.Inventory;
 	}
-	
+
 	// UI actions that are global to the scene should be handled here!!!
 	public override void _Input(InputEvent @event)
 	{
@@ -136,48 +150,48 @@ public partial class Controller : Node2D
 		{
 			state = new PlayerState
 			{
-				health = Player.Health,
-				humanity = Player.Humanity,
-				inventory = Player.inventory,
+				Health = Player.Health,
+				Humanity = Player.Humanity,
+				Inventory = Player.Inventory,
 			};
 		}
-		
+
 		GameManager.SetPlayerState(state);
-	
+
 		string biome = id.Split("_")[0];
 		string map = id.Split("_")[1];
-        
+
 		GetTree().ChangeSceneToFile($"res://Scenes/Map/{biome}/{map}.tscn");
 	}
 
-    public void FreezeAllPhysicsObjects()
-    {
-        List<IFreezable> objects =
-        [
-            .. GetNodesInGroup<IFreezable>("Entity"),
-            .. GetNodesInGroup<IFreezable>("PhysicsObject")
-        ];
+	public void FreezeAllPhysicsObjects()
+	{
+		List<IFreezable> objects =
+		[
+			.. GetNodesInGroup<IFreezable>("Entity"),
+			.. GetNodesInGroup<IFreezable>("PhysicsObject")
+		];
 
-        foreach (var o in objects)
-        {
-            o.Frozen = true;
-        }
-    }
+		foreach (var o in objects)
+		{
+			o.Frozen = true;
+		}
+	}
 
-    public void UnfreezeAllPhysicsObjects()
-    {
-        List<IFreezable> objects =
-        [
-            .. GetNodesInGroup<IFreezable>("Entity"),
-            .. GetNodesInGroup<IFreezable>("PhysicsObject"),
-        ];
+	public void UnfreezeAllPhysicsObjects()
+	{
+		List<IFreezable> objects =
+		[
+			.. GetNodesInGroup<IFreezable>("Entity"),
+			.. GetNodesInGroup<IFreezable>("PhysicsObject"),
+		];
 
-        foreach (var o in objects)
-        {
-            o.Frozen = false;
-        }
-    }
+		foreach (var o in objects)
+		{
+			o.Frozen = false;
+		}
+	}
 
-    public List<T> GetNodesInGroup<T>(StringName group) =>
-        [.. GetTree().GetNodesInGroup(group).Cast<T>()];
+	public List<T> GetNodesInGroup<T>(StringName group) =>
+		[.. GetTree().GetNodesInGroup(group).Cast<T>()];
 }

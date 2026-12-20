@@ -13,11 +13,11 @@ public partial class ErrorHelper : Node
 	{
 		foreach (var e in Errors)
 		{
-			e.thrownInScene = false;
+			e.ThrownInScene = false;
 		}
 	}
 	
-	public static Error GetError(Errors e) => Errors.Find(error => error.errorEnum == e);
+	public static Error GetError(Errors e) => Errors.Find(error => error.ErrorEnum == e);
 	
 	private static readonly List<Error> Errors = 
 	[
@@ -33,7 +33,7 @@ public partial class ErrorHelper : Node
 	// ----- ERRORS -----
 	public static void ThrowOnce(Error e, string caller = NotSetPlaceholder, string customMessage = null)
 	{
-		if (e.thrown) return;
+		if (e.Thrown) return;
 		Throw(e, caller, customMessage);
 	}
 
@@ -42,7 +42,7 @@ public partial class ErrorHelper : Node
 
 	public static void ThrowOnceInScene(Error e, string caller = NotSetPlaceholder, string customMessage = null)
 	{
-		if (e.thrownInScene) return;
+		if (e.ThrownInScene) return;
 		Throw(e, caller, customMessage);
 	}
 
@@ -51,9 +51,9 @@ public partial class ErrorHelper : Node
 
 	public static void Throw(Error e, string caller = NotSetPlaceholder, string customMessage = null)
 	{
-		GD.PushError($"{caller}: {e.msg}{(customMessage != null ? " -- " : "")}{customMessage}");
-		e.thrown = true;
-		e.thrownInScene = true;
+		GD.PushError($"{caller}: {e.Msg}{(customMessage != null ? " -- " : "")}{customMessage}");
+		e.Thrown = true;
+		e.ThrownInScene = true;
 	}
 
 	public static void Throw(Errors errorEnum, string caller = NotSetPlaceholder, string customMessage = null) 
@@ -63,7 +63,7 @@ public partial class ErrorHelper : Node
 
 	public static void WarnOnce(Error e, string caller = NotSetPlaceholder, string customMessage = null)
 	{
-		if (e.thrown) return;
+		if (e.Thrown) return;
 		Warn(e, caller, customMessage);
 	}
 	
@@ -72,7 +72,7 @@ public partial class ErrorHelper : Node
 	
 	public static void WarnOnceInScene(Error e, string caller = NotSetPlaceholder, string customMessage = null)
 	{
-		if (e.thrownInScene) return;
+		if (e.ThrownInScene) return;
 		Warn(e, caller, customMessage);
 	}
 
@@ -81,9 +81,9 @@ public partial class ErrorHelper : Node
 	
 	public static void Warn(Error e, string caller = NotSetPlaceholder, string customMessage = null)
 	{
-		GD.PushWarning($"{caller}: {e.msg}{(customMessage != null ? "\n" : "")}{customMessage}");
-		e.thrown = true;
-		e.thrownInScene = true;
+		GD.PushWarning($"{caller}: {e.Msg}{(customMessage != null ? "\n" : "")}{customMessage}");
+		e.Thrown = true;
+		e.ThrownInScene = true;
 	}
 
 	public static void Warn(Errors errorEnum, string caller = NotSetPlaceholder, string customMessage = null)
@@ -94,21 +94,21 @@ public class Error
 {
 	public Error(string msg, Errors errorEnum, bool thrown = false)
 	{
-		this.msg = msg;
-		this.errorEnum = errorEnum;
-		this.thrown = thrown;
+		this.Msg = msg;
+		this.ErrorEnum = errorEnum;
+		this.Thrown = thrown;
 	}
 
 	public void ResetError()
 	{
-		thrownInScene = false;
-		thrown = false;
+		ThrownInScene = false;
+		Thrown = false;
 	}
 
-	public readonly Errors errorEnum;
-	public readonly string msg;
-	public bool thrownInScene;
-	public bool thrown = false;
+	public readonly Errors ErrorEnum;
+	public readonly string Msg;
+	public bool ThrownInScene;
+	public bool Thrown = false;
 }
 public enum Errors
 {

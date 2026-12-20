@@ -45,11 +45,11 @@ public class Facility0TachyoKinSequence : Cutscene
 		await gameManager.WaitForAction();
 		
 		dialog.Hide();
-		cutscene.Controller.Player.inventory.hasTachyoConverter = true;
+		cutscene.Controller.Player.Inventory.HasTachyoConverter = true;
 		cutscene.Controller.Hud.Show();
-		cutscene.Controller.Hud.timeScaleContainer.Show();
-        cutscene.Controller.Hud.humanityContainer.Show();
-        cutscene.Controller.Hud.healthContainer.Show();
+		cutscene.Controller.Hud.TimeScaleContainer.Show();
+        cutscene.Controller.Hud.HumanityContainer.Show();
+        cutscene.Controller.Hud.HealthContainer.Show();
 
         cutscene.GetNode<Door>("../Door4").Locked = false;
 		cutscene.GetNode<Door>("../ToF1Door").Locked = false;

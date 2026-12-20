@@ -8,7 +8,7 @@ public class Inventory
     // ----- ITEMS ------
     
     // Unique Items
-    public bool hasTachyoConverter = false;
+    public bool HasTachyoConverter = false;
 
 
     // ----- METHODS ------

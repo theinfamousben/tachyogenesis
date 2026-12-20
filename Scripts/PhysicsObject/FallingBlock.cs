@@ -15,8 +15,8 @@ public partial class FallingBlock : PhysicsObject
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
 	public override void _Process(double delta)
 	{
-		if (controller.TimeScale > 0)
-			CoordHist.Add(new CoordinatePair(Position.X, Position.Y, controller.Elapsed));
+		if (Controller.TimeScale > 0)
+			CoordHist.Add(new CoordinatePair(Position.X, Position.Y, Controller.Elapsed));
 	}
 
 	public override void _PhysicsProcess(double delta)
@@ -25,18 +25,18 @@ public partial class FallingBlock : PhysicsObject
 
         if (Frozen) return;
         
-		if (Mathf.IsZeroApprox(controller.TimeScale))
+		if (Mathf.IsZeroApprox(Controller.TimeScale))
 		{
 			Freeze = true;
 		}
-		else if (controller.TimeScale < 0)
+		else if (Controller.TimeScale < 0)
 		{
 			Freeze = true;
-			var e = CoordHist.GetLatestAtOrBefore(controller.Elapsed);
+			var e = CoordHist.GetLatestAtOrBefore(Controller.Elapsed);
 			if (e is not { } p) return;
 
 			SetRewoundPosition(new Vector2(p.x, p.y));
-			CoordHist.RemoveAfter(controller.Elapsed);
+			CoordHist.RemoveAfter(Controller.Elapsed);
 		}
 		else
 		{
@@ -45,7 +45,7 @@ public partial class FallingBlock : PhysicsObject
 			// AngularVelocity = 0;
 			Sleeping = false;
 
-			GravityScale = (float)controller.TimeScale;
+			GravityScale = (float)Controller.TimeScale;
 		}
 	}
 

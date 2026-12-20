@@ -7,7 +7,7 @@ namespace Tachyogenesis.Scripts;
 
 public class CallOnLoad(Controller host)
 {
-    public readonly Dictionary<string, Action> levels = new()
+    public readonly Dictionary<string, Action> Levels = new()
     {
         { "facility_0", new Levels(host).Facility0 },
         { "facility_1", new Levels(host).Facility1 },
@@ -33,15 +33,16 @@ file class Levels
     private void FacilityHandleDirectStart()
     {
         if (host.GameManager.GetPlayerState() is not null) return;
-        host.Player.inventory.hasTachyoConverter = true;
-        host.Hud.timeScaleContainer.Show();
+        host.Player.Inventory.HasTachyoConverter = true;
+        host.Hud.TimeScaleContainer.Show();
+        host.Hud.HumanityContainer.Show();
     }
     
     
     internal void Facility0()
     {
         // _host.Hud.timeScaleContainer.Hide();
-        host.Hud.healthContainer.Hide();
+        host.Hud.HealthContainer.Hide();
         host.Player.CanLoseHumanity = false;
 
         _ = new Facility0StartSequence().Play(host);
@@ -50,7 +51,7 @@ file class Levels
     internal void Facility1()
     {
         FacilityHandleDirectStart();
-
+        
         host.Player.CanLoseHumanity = false;
         foreach (var node in host.GetNodesInGroup<IFreezable>("BlockadeA"))
             node.Frozen = true;

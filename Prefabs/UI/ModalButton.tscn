@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://dikmkmfwlll42"]
+
+[ext_resource type="Theme" uid="uid://drgqlcidfogs1" path="res://Resources/PauseButtonTheme.tres" id="1_dul2s"]
+[ext_resource type="Script" uid="uid://v35mrqnc8sol" path="res://Scripts/UI/ModalButton.cs" id="1_o64fb"]
+
+[node name="Button" type="Button" unique_id=1799830228]
+offset_right = 8.0
+offset_bottom = 8.0
+theme = ExtResource("1_dul2s")
+text = "modal button"
+script = ExtResource("1_o64fb")
