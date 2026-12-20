@@ -14,6 +14,7 @@ ij_formatter_tags_enabled = true
 ij_smart_tabs = false
 ij_visual_guides = 
 ij_wrap_on_typing = false
+root = true
 
 # Microsoft .NET properties
 csharp_preferred_modifier_order = public, override, private, internal, file, new, async, protected, sealed, closed, abstract, virtual, static, safe, unsafe, extern, volatile, readonly, required:suggestion
