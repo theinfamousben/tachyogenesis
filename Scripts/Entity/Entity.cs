@@ -20,7 +20,9 @@ namespace Tachyogenesis.Scripts.Entity;
 /// <summary>
 /// The head class for all entities.
 /// </summary>
-public partial class Entity : CharacterBody2D, IFreezable
+public partial class Entity : CharacterBody2D, 
+	IFreezable,
+	IPerishable
 {
     public bool Interactable { get; protected init; }
     public float Health { get; private set; }

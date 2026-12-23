@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Godot;
 using Tachyogenesis.Data.Cutscenes.Facility;
 
 namespace Tachyogenesis.Scripts;

@@ -9,7 +9,7 @@ using Tachyogenesis.Types;
 
 namespace Tachyogenesis.Scripts;
 
-public partial class Player : CharacterBody2D
+public partial class Player : CharacterBody2D, IPerishable
 {
 	/*
 	 * ######
@@ -269,7 +269,7 @@ public partial class Player : CharacterBody2D
 	}
 	
 	
-	private void Die()
+	public void Die()
 	{
 		Position = Vector2.Zero;
 		IsDead = true;

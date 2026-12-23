@@ -34,6 +34,7 @@ text = "Tachyogenesis"
 horizontal_alignment = 1
 
 [node name="ContinueGameButton" type="Button" parent="." unique_id=717931601]
+visible = false
 layout_mode = 0
 offset_left = 64.0
 offset_top = 256.0
@@ -49,7 +50,7 @@ offset_top = 328.0
 offset_right = 320.0
 offset_bottom = 392.0
 theme = ExtResource("4_7whhf")
-text = "New Game"
+text = "Main Demo"
 
 [node name="LoadGameButton" type="Button" parent="." unique_id=768798669]
 layout_mode = 0
@@ -58,7 +59,7 @@ offset_top = 400.0
 offset_right = 320.0
 offset_bottom = 464.0
 theme = ExtResource("4_7whhf")
-text = "Load Game"
+text = "Movement Demo"
 
 [node name="SettingsButton" type="Button" parent="." unique_id=184950445]
 layout_mode = 0

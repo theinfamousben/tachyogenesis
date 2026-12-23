@@ -22,7 +22,7 @@ public partial class Controller : Node2D
 	public GameManager GameManager { get; private set; }
 	public MusicManager MusicManager { get; private set; }
 	public CanvasLayer CanvasLayer { get; private set; }
-
+	
 	// ----- RANDOM VARS -----
 	public double Elapsed { get; private set; }
 	private double _timeScale;
@@ -39,6 +39,7 @@ public partial class Controller : Node2D
 		set => TimeScale = value;
 	}
 	public string CurrentMap { get; private set; }
+	public bool IsGameMap => GetSceneFilePath().Contains("Map");
 	public CallOnLoad CallOnLoad { get; }
 
 	// ----- GAME BOOLS -----
@@ -79,7 +80,7 @@ public partial class Controller : Node2D
 			var spawnpointKey = $"{CurrentMap}_{GameManager.SpawnpointId}";
 			if (Constants.SPAWNPOINT_LOCATIONS.TryGetValue(spawnpointKey, out var spawnpoint))
 			{
-				Player.Position = new Godot.Vector2(spawnpoint.X, spawnpoint.Y);
+				Player.Position = new Vector2(spawnpoint.X, spawnpoint.Y);
 				Player.SpawnPoint = Player.Position;
 			}
 		}

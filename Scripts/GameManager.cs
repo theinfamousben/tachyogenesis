@@ -82,7 +82,7 @@ public sealed partial class GameManager : Node
 	    
 	    using var saveFile = FileAccess.Open($"user://{Constants.SAVE_DIR}/{saveName}", FileAccess.ModeFlags.Write);
 
-	    saveFile.StoreLine(JsonSerializer.Serialize(data));
+	    saveFile.StoreLine(JsonSerializer.Serialize(data)); // FIXME: problem with Serializing JSON - save file returns null
     }
 
     public void LoadGame(string saveName)

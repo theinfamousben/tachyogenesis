@@ -6,8 +6,8 @@ public partial class TitleScreen : Control
 {
     private GameManager _gameManager;
 	private Button _continueButton;
-	private Button _newGameButton;
-	private Button _loadGameButton;
+	private Button _newGameButton; 
+	private Button _loadGameButton; // TEMP: Moved to Movement Demo
 	private Button _settingsButton;
 	private Button _quitButton;
 	
@@ -32,7 +32,9 @@ public partial class TitleScreen : Control
 
 	private void _OnLoadGame()
 	{
-		_loadGameButton.Text = "under construction";
+		// _loadGameButton.Text = "under construction";
+
+		GetTree().ChangeSceneToFile("res://Scenes/Dev/Movement.tscn");
 	}
 
 	private void _OnSettings()
