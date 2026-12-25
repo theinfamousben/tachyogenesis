@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using Tachyogenesis.Scripts.Interfaces;
 using Tachyogenesis.Types;
 
 namespace Tachyogenesis.Scripts.Entity;
@@ -50,6 +51,11 @@ public partial class Entity : CharacterBody2D,
 
         Controller = GetNode<Controller>("/root/Controller");
         if (Interactable) AddToGroup("Interactable");
+        if (this is ISaveLoadCandidate c)
+        {
+	        AddToGroup("SaveLoadCandidate");
+	        c.SaveLoadId ??= $"{GetParent().Name}.{Name}";
+        }
         AddToGroup("Entity");
         Sprite = GetNode<AnimatedSprite2D>("Sprite");
         ShaderMaterial = (ShaderMaterial)Sprite.Material.Duplicate();

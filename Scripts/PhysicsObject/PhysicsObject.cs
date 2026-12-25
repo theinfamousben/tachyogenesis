@@ -1,4 +1,5 @@
 using Godot;
+using Tachyogenesis.Scripts.Interfaces;
 using Tachyogenesis.Types;
 
 namespace Tachyogenesis.Scripts.PhysicsObject;
@@ -14,6 +15,7 @@ public partial class PhysicsObject : RigidBody2D, IFreezable
     public override void _Ready()
     {
         AddToGroup("PhysicsObject");
+        if (this is ISaveLoadCandidate) AddToGroup("SaveLoadCandidate");
         Origin = Position;
         CoordHist = new CoordHist(Origin);
         Velocity = Vector2.Zero;

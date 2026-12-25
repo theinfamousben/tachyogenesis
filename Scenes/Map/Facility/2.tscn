@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://dhhbove26l1hy" path="res://Prefabs/Entity/StaticinteractableObject/Door.tscn" id="6_c1u5l"]
 [ext_resource type="Script" uid="uid://fr44gyddaqav" path="res://Scripts/Map/Facility/2/ToOfficeDoor.cs" id="7_njd7q"]
 [ext_resource type="Script" uid="uid://jcdprkd2mtk1" path="res://Scripts/Map/Facility/2/FromOfficeDoor.cs" id="8_r4y83"]
+[ext_resource type="PackedScene" uid="uid://dfl57ag2of8xt" path="res://Prefabs/Entity/StaticinteractableObject/SaveLevelThingy.tscn" id="10_r4y83"]
 
 [node name="Controller" type="Node2D" unique_id=134743082]
 script = ExtResource("1_54s6c")
@@ -67,3 +68,6 @@ position = Vector2(-144, -16)
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1921461365]
 scale = Vector2(0.25, 0.25)
 zoom = Vector2(2, 2)
+
+[node name="CharacterBody2D" parent="." unique_id=761313034 instance=ExtResource("10_r4y83")]
+position = Vector2(32, -16)

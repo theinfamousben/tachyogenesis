@@ -16,7 +16,7 @@ public class Facility0StartSequence : Cutscene
     {
         if (host is not Controller controller)
         {
-            ErrorHelper.Throw(Errors.InvalidCutsceneHost, this.ToString(), $"Type Required: {nameof(CutsceneInitiator)}, given: {nameof(host.GetType)}");
+            ErrorHelper.Throw(Errors.CInvalidCutsceneHost, this.ToString(), $"Type Required: {nameof(CutsceneInitiator)}, given: {nameof(host.GetType)}");
             return;
         }
 

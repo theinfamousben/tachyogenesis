@@ -23,5 +23,7 @@ public static class Constants
 
     public const bool IS_PLAYSTATION = false;
     public static readonly Vector2 DEFAULT_CAMERA_ZOOM = new(2.0f, 2.0f);
-    public const string SAVE_DIR = "user://saves";
+    public static readonly string SAVE_DIR = OS.HasFeature("editor") ? "res://custom_user" : "user://saves";
+
+    public const bool SKIP_QUIT_CONFIRMATION = true;
 }

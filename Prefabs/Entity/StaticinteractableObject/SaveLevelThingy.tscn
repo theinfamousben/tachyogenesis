@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dfl57ag2of8xt"]
 
 [ext_resource type="Script" uid="uid://dayuomn24flel" path="res://Scripts/Entity/StaticInteractableObject/SaveLevelThingy.cs" id="1_3ry50"]
+[ext_resource type="Material" uid="uid://dj3n4oce3d5hg" path="res://Resources/Shaders/Outline.tres" id="1_b5jmy"]
 [ext_resource type="Texture2D" uid="uid://bwsl02fxigxt2" path="res://icon.svg" id="1_tetd5"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_ega07"]
@@ -17,6 +18,7 @@ animations = [{
 [node name="CharacterBody2D" type="CharacterBody2D" unique_id=761313034]
 script = ExtResource("1_3ry50")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1039184105]
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1039184105]
+material = ExtResource("1_b5jmy")
 scale = Vector2(0.25, 0.25)
 sprite_frames = SubResource("SpriteFrames_ega07")

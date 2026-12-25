@@ -1,4 +1,4 @@
-namespace Tachyogenesis.Scripts;
+namespace Tachyogenesis.Scripts.Interfaces;
 
 /// <summary>
 ///  The Interface for all Classes which can be frozen

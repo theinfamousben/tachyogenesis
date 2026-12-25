@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using Tachyogenesis.Data;
 
 namespace Tachyogenesis.Scripts.UI;
 
@@ -29,13 +30,22 @@ public partial class PauseMenu : Control
 
 	private void OnQuitButton()
 	{
-		Modal.Create(
-			this,
-			"Confirm Quit",
-			"Are you sure you want to quit?",
+		if (Constants.SKIP_QUIT_CONFIRMATION)
+		{
+			GetTree().Quit();
+		}
+		else
+		#pragma warning disable CS0162 // Unreachable code detected
+		{
+			Modal.Create(
+				this,
+				"Confirm Quit",
+				"Are you sure you want to quit?",
 			
-			(() => GetTree().Quit(), "Yes"), 
-			(static () => { }, "No"));
+				(() => GetTree().Quit(), "Yes"), 
+				(static () => { }, "No"));
+		}
+		#pragma warning restore CS0162 // Unreachable code detected
 	}
 
 	private void OnSettingsButton()

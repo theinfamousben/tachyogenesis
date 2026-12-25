@@ -16,7 +16,7 @@ public class Facility0TachyoKinSequence : Cutscene
 		if (host is not CutsceneInitiator cutscene)
 		{
 			ErrorHelper.Throw(
-				Errors.InvalidCutsceneHost, 
+				Errors.CInvalidCutsceneHost, 
 				customMessage: "Type Required: Scripts.Entity.StaticInteractableObject.CutsceneInitiator");
 			return;
 		}

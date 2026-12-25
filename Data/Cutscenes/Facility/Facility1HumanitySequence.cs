@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using Godot;
 using Tachyogenesis.Scripts;
+using Tachyogenesis.Scripts.Interfaces;
 
 namespace Tachyogenesis.Data.Cutscenes.Facility;
 
@@ -13,7 +14,7 @@ public class Facility1HumanitySequence : Cutscene
     {
         if (host is not Controller controller)
         {
-            ErrorHelper.Throw(Errors.InvalidCutsceneHost, this.ToString(), $"Type Required: {nameof(Controller)}, given: {nameof(host.GetType)}");
+            ErrorHelper.Throw(Errors.CInvalidCutsceneHost, this.ToString(), $"Type Required: {nameof(Controller)}, given: {nameof(host.GetType)}");
             return;
         }
 

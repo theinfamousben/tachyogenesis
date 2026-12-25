@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Godot;
 using Tachyogenesis.Data;
+using Tachyogenesis.Scripts.Interfaces;
 using Tachyogenesis.Types;
 
 namespace Tachyogenesis.Scripts;
@@ -20,7 +22,7 @@ public sealed partial class GameManager : Node
 
     public override void _Ready()
     {
-        MusicManager = GetNode<MusicManager>("/root/MusicManager");
+	    MusicManager = GetNode<MusicManager>("/root/MusicManager");
     }
 
     public async Task WaitForAction(string[] actions = null)
@@ -65,69 +67,86 @@ public sealed partial class GameManager : Node
     public void SaveGame(string spawnpointId, string saveName = "savegame")
     {
 	    var controller = GetNodeOrNull<Controller>("/root/Controller");
-	    if (controller is null) throw new Exception("shit"); //todo: better name ;-;
-	    
-	    saveName += ".sav";
-
-	    SaveData data = new()
+	    if (controller is null)
 	    {
-			PlayerState = GetPlayerState(),
-			Map = controller.CurrentMap,
-			SpawnpointId = spawnpointId,
-			Version = ProjectSettings.GetSetting("application/config/version").ToString()
+		    ErrorHelper.Throw(Errors.SLControllerNodeNotSet);
+		    return;
+	    }
+
+	    string savePath = $"{Constants.SAVE_DIR}/{saveName}.json";
+
+	    Godot.Collections.Dictionary dataToSave = new()
+	    {
+		    { "gameVersion", ProjectSettings.GetSetting("application/config/version")},
+		    { "saveFileSchema", 1},
+		    { "savedAt", Time.GetDatetimeStringFromSystem() },
+		    { 
+			    "game", 
+			    new Godot.Collections.Dictionary()
+				{
+					{ "map", controller.CurrentMap },
+					{ "spawnpointId", spawnpointId },
+				}
+		    }
 	    };
-
-	    if (!DirAccess.DirExistsAbsolute(ProjectSettings.GlobalizePath($"user://{Constants.SAVE_DIR}")))
-		    DirAccess.MakeDirAbsolute(ProjectSettings.GlobalizePath($"user://{Constants.SAVE_DIR}"));
 	    
-	    using var saveFile = FileAccess.Open($"user://{Constants.SAVE_DIR}/{saveName}", FileAccess.ModeFlags.Write);
+	    foreach (var node in controller.GetNodesInGroup<ISaveLoadCandidate>("SaveLoadCandidate"))
+	    {
+		    node.UpdateSaveDataList(ref dataToSave);
+	    }
 
-	    saveFile.StoreLine(JsonSerializer.Serialize(data)); // FIXME: problem with Serializing JSON - save file returns null
+	    if (!DirAccess.DirExistsAbsolute(ProjectSettings.GlobalizePath($"{Constants.SAVE_DIR}")))
+	    {
+		    ErrorHelper.Warn(Errors.SLSaveDirectoryNotFound, customMessage: $"Creating at \"{Constants.SAVE_DIR}\"...");
+		    DirAccess.MakeDirAbsolute(ProjectSettings.GlobalizePath($"{Constants.SAVE_DIR}"));
+	    }
+
+	    using var saveFile = FileAccess.Open(savePath, FileAccess.ModeFlags.Write);
+	    if (saveFile is null)
+	    {
+		    ErrorHelper.Throw(Errors.SLSaveFileIsNull, customMessage: $"Save File Path: {savePath}\nAbsolute Path: {ProjectSettings.GlobalizePath(savePath)}\nError: {FileAccess.GetOpenError()}");
+		    return;
+	    }
+	    
+	    saveFile.StoreLine(Json.Stringify(dataToSave));
     }
 
     public void LoadGame(string saveName)
     {
+	    const int saveFileSchema = 1;
 	    if (string.IsNullOrWhiteSpace(saveName)) return;
 
 	    saveName = saveName.TrimSuffix(".sav");
-	    var savePath = $"{Constants.SAVE_DIR}/{saveName}.sav";
+	    string savePath = $"{Constants.SAVE_DIR}/{saveName}.json";
 	    if (!FileAccess.FileExists(savePath)) return;
 
 	    using var saveFile = FileAccess.Open(savePath, FileAccess.ModeFlags.Read);
 	    if (saveFile is null) return;
+	    
+	    var saveData = (Godot.Collections.Dictionary)(Variant)saveFile.GetAsText();
+	    if (!saveData.TryGetValue("game", out var value)) return; // TODO: ADD ERROR
+	    var game = (Godot.Collections.Dictionary)value;
 
-	    SaveData saveData;
-	    try
+	    if ((int)game["saveFileSchema"] != saveFileSchema)
 	    {
-		    saveData = JsonSerializer.Deserialize<SaveData>(saveFile.GetLine());
-	    }
-	    catch (JsonException)
-	    {
-		    return;
-	    }
-	    if (saveData is null ||
-	        string.IsNullOrWhiteSpace(saveData.Map) ||
-	        string.IsNullOrWhiteSpace(saveData.SpawnpointId))
-	    {
-		    return;
+		    ErrorHelper.Warn(Errors.SLSaveFileVersionMismatch);
 	    }
 
-	    var mapParts = saveData.Map.Split('_', 2);
-	    if (mapParts.Length != 2 ||
-	        string.IsNullOrWhiteSpace(mapParts[0]) ||
-	        string.IsNullOrWhiteSpace(mapParts[1]))
+	    string[] mapParts = ((string)game["map"]).Split("_");
+	    GetTree().ChangeSceneToFile($"res://Scenes/Map/{mapParts[0]}/{mapParts[1]}");
+
+	    var controller = GetNodeOrNull<Controller>("/root/Controller");
+
+	    if (Constants.SPAWNPOINT_LOCATIONS.TryGetValue((string)game["spawnpointId"], out var loc))
+		    controller.Player.Position = loc;
+
+	    foreach (var node in controller.GetNodesInGroup<ISaveLoadCandidate>("SaveLoadCandidate"))
 	    {
-		    return;
+		    if (saveData.ContainsKey(node.SaveLoadId))
+		    {
+			    node.SetData((Godot.Collections.Dictionary)saveData[node.SaveLoadId]);
+		    }
 	    }
-
-	    SaveSlot = saveName;
-	    SpawnpointId = saveData.SpawnpointId;
-	    SetPlayerState(saveData.PlayerState);
-
-	    GetTree().ChangeSceneToFile(
-		    $"res://Scenes/Map/{mapParts[0]}/{mapParts[1]}.tscn");
-
-	    GetNode<Controller>("/root/Controller").Player.Position = Constants.SPAWNPOINT_LOCATIONS[SpawnpointId];
     }
     
     

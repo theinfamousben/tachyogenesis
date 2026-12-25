@@ -5,11 +5,14 @@ using Godot;
 using Tachyogenesis.Data;
 using Tachyogenesis.Scripts.Entity.NPC;
 using Tachyogenesis.Scripts.Entity.StaticInteractableObject;
+using Tachyogenesis.Scripts.Interfaces;
 using Tachyogenesis.Types;
 
 namespace Tachyogenesis.Scripts;
 
-public partial class Player : CharacterBody2D, IPerishable
+public partial class Player : CharacterBody2D, 
+	IPerishable, 
+	ISaveLoadCandidate
 {
 	/*
 	 * ######
@@ -80,6 +83,7 @@ public partial class Player : CharacterBody2D, IPerishable
 	// ----- MISC -----
 	public Inventory Inventory = new();
     public Vector2 SpawnPoint { get; set; }
+    public string SaveLoadId { get; set; } = "player";
 
 	/*
 	 * #######
@@ -92,6 +96,8 @@ public partial class Player : CharacterBody2D, IPerishable
 	{
 		_controller = GetNode<Controller>("/root/Controller");
 		_sprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
+		
+		AddToGroup("SaveLoadCandidate");
 		// _origin = Position;
 		// _coordHist = new CoordHist(_origin);
         SpawnPoint = Position;
@@ -507,5 +513,25 @@ public partial class Player : CharacterBody2D, IPerishable
 	public void UseItem()
 	{
 		throw new NotImplementedException();
+	}
+
+	public void UpdateSaveDataList(ref Godot.Collections.Dictionary data)
+	{
+		data.Add(SaveLoadId, new Godot.Collections.Dictionary
+		{
+			{ "health", Health },
+			{ "humanity", Humanity },
+			{ "inventory", Inventory.ToDict() }
+		});
+	}
+
+	public void SetData(Godot.Collections.Dictionary data)
+	{
+		if (data.TryGetValue("health", out var health))
+			Health = (float)health;
+		if (data.TryGetValue("humanity", out var humanity))
+			Humanity = (float)humanity;
+		if (data.TryGetValue("inventory", out var inventory))
+			Inventory.LoadDict((Godot.Collections.Dictionary)inventory);
 	}
 }

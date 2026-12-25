@@ -5,7 +5,7 @@ using Tachyogenesis.Scripts;
 namespace Tachyogenesis.Data.Cutscenes;
 
 /// <summary>
-/// The Cutscene that plays uponn starting a new game
+/// The Cutscene that plays upon starting a new game
 /// </summary>
 public class IntroSequence : Cutscene
 {
@@ -13,7 +13,7 @@ public class IntroSequence : Cutscene
     {
         if (host is not Intro intro)
         {
-            ErrorHelper.Throw(Errors.InvalidCutsceneHost, customMessage: $"Requires {typeof(Intro)} host (has {this.GetType()})");
+            ErrorHelper.Throw(Errors.CInvalidCutsceneHost, customMessage: $"Requires {typeof(Intro)} host (has {this.GetType()})");
             return;
         }
 

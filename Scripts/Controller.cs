@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Tachyogenesis.Data;
+using Tachyogenesis.Scripts.Interfaces;
 using Tachyogenesis.Scripts.UI;
 using Tachyogenesis.Types;
 

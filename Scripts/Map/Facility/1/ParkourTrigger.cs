@@ -1,4 +1,5 @@
 using Godot;
+using Tachyogenesis.Scripts.Interfaces;
 
 namespace Tachyogenesis.Scripts.Map.Facility._1;
 

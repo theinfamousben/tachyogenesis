@@ -27,7 +27,14 @@ public partial class ErrorHelper : Node
 		new("On-Load Method not declared", Scripts.Errors.OnLoadMethodNotDeclared),
 		
 		// --- CUTSCENES ---
-		new("Invalid Cutscene Host", Scripts.Errors.InvalidCutsceneHost),
+		new("Invalid Cutscene Host", Scripts.Errors.CInvalidCutsceneHost),
+		
+		// --- SAVE/LOAD ---
+		new("Controller Node not set", Scripts.Errors.SLControllerNodeNotSet),
+		new("Save File created in different version", Scripts.Errors.SLSaveFileVersionMismatch),
+		new("Could not open save file", Scripts.Errors.SLSaveFileIsNull),
+		new("Save Directory not found", Scripts.Errors.SLSaveDirectoryNotFound),
+		new("Node not found in Scene tree", Scripts.Errors.SLMissingNodeInTree),
 	];
 	
 	// ----- ERRORS -----
@@ -118,5 +125,12 @@ public enum Errors
 	OnLoadMethodNotDeclared,
 	
 	// --- CUTSCENES ---
-	InvalidCutsceneHost,
+	CInvalidCutsceneHost,
+	
+	// --- SAVE/LOAD ---
+	SLControllerNodeNotSet,
+	SLSaveFileVersionMismatch,
+	SLSaveFileIsNull,
+	SLSaveDirectoryNotFound,
+	SLMissingNodeInTree
 }
