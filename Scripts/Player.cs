@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using Godot.Collections;
 using Tachyogenesis.Data;
 using Tachyogenesis.Scripts.Entity.NPC;
 using Tachyogenesis.Scripts.Entity.StaticInteractableObject;
@@ -10,142 +11,177 @@ using Tachyogenesis.Types;
 
 namespace Tachyogenesis.Scripts;
 
-public partial class Player : CharacterBody2D, 
-	IPerishable, 
-	ISaveLoadCandidate
+public partial class Player : CharacterBody2D,
+    IPerishable,
+    ISaveLoadCandidate
 {
-	/*
-	 * ######
-	 * FIELDS
-	 * ######
-	 */
-	
-    // ----- SIGNALS -----
-	[Signal] public delegate void HealthChangedEventHandler(float health);
-	[Signal] public delegate void PlayerDiedEventHandler();
-    [Signal] public delegate void TookDamageEventHandler();
     [Signal] public delegate void HealedEventHandler();
+    /*
+     * ######
+     * FIELDS
+     * ######
+     */
 
-	// ----- NODES -----
-	private AnimatedSprite2D _sprite;
-	private Controller _controller;
-	
-	// ----- MOVEMENT -----
-	public float Speed { get; private set; } = 300.0f;
-	public float JumpVelocity { get; private set; } = -400.0f;
-	private Vector2 _direction = new(1, 0);
-	private Vector2 _reach = new(100, 0);
-	// private Vector2 _origin;
-	// private CoordHist _coordHist;
-	public bool MovementBlocked { get; set; } = false;
+    // ----- SIGNALS -----
+    [Signal] public delegate void HealthChangedEventHandler(float health);
+    [Signal] public delegate void PlayerDiedEventHandler();
+    [Signal] public delegate void TookDamageEventHandler();
+    public const float HUMANITY_LOSS_CONSTANT = 1f;
+    private const float TimeScaleSnapZone = 0.2f;
+    // you'd think this is easy
+
+    // ----- MISC -----
+    public Inventory Inventory = new();
+    public float RegenTimer;
+    public float TimeSinceLastDamaged;
+    public float ZeroHumanityHealthTimer;
     private bool _canWallJump;
-    
-    // ----- HEALTH -----
-	public bool IsDead { get; private set; } = false;
-    public bool Invincible { get; set; }
-	private float _health;
-	public float Health
-	{
-		get => _health;
-		set => _health = Math.Clamp(value, 0, MaxHealth);
-	}
-	public float MaxHealth { get; private init; } = 100f;
-	public float TimeSinceLastDamaged = 0;
-	public float RegenTimer;
-    public float RegenThreshold { get; private init; } = 10;
-    
-    // ----- COMBAT -----
-	public float BaseAttack { get; private set; } = 25;
-	public float Pierce { get; private set; } = 1;
-    
+    private Controller _controller;
+    private Vector2 _direction = new(1, 0);
+    private float _health;
+    private float _heldTimeScaleOrigin;
+    private float _heldTimeScaleTarget;
+    private bool _heldTimeScaleTargetReached;
+
     // ----- HUMANITY -----
-	private float _humanity;
-	public float Humanity
-	{
-		get => _humanity;
-		set => _humanity = Math.Clamp(value, 0, MaxHumanity);
-	}
-	public float MaxHumanity { get; private init; } = 50f;
-	public const float HUMANITY_LOSS_CONSTANT = 1f;
-	public float ZeroHumanityHealthTimer;
+    private float _humanity;
+    private Vector2 _reach = new(100, 0);
+    private bool _slowdownHeld;
+    private bool _speedupHeld;
+
+    // ----- NODES -----
+    private AnimatedSprite2D _sprite;
+    private float _timeScaleTarget = 1f;
+
+    // ----- MOVEMENT -----
+    public float Speed { get; private set; } = 300.0f;
+    public float JumpVelocity { get; private set; } = -400.0f;
+    // private Vector2 _origin;
+    // private CoordHist _coordHist;
+    public bool MovementBlocked { get; set; } = false;
+
+    // ----- HEALTH -----
+    public bool IsDead { get; private set; }
+    public bool Invincible { get; set; }
+    public float Health
+    {
+        get => _health;
+        set => _health = Math.Clamp(value, 0, MaxHealth);
+    }
+    public float MaxHealth { get; } = 100f;
+    public float RegenThreshold { get; } = 10;
+
+    // ----- COMBAT -----
+    public float BaseAttack { get; private set; } = 25;
+    public float Pierce { get; private set; } = 1;
+    public float Humanity
+    {
+        get => _humanity;
+        set => _humanity = Math.Clamp(value, 0, MaxHumanity);
+    }
+    public float MaxHumanity { get; } = 50f;
     public bool CanLoseHumanity { get; set; } = true;
-	
-	// ----- TIME MANIPULATION ----
-	private const float TimeScaleSnapZone = 0.2f;
-	private float _timeScaleTarget = 1f;
-	private float _heldTimeScaleOrigin;
-	private float _heldTimeScaleTarget;
-	private bool _heldTimeScaleTargetReached;
-	private bool _slowdownHeld;
-	private bool _speedupHeld;
-	// you'd think this is easy
-	
-	// ----- MISC -----
-	public Inventory Inventory = new();
+
+    // ----- TIME MANIPULATION ----
+    public bool CanManipulateTime { get; set; } = true;
     public Vector2 SpawnPoint { get; set; }
+
+
+    public void Die()
+    {
+        Position = Vector2.Zero;
+        IsDead = true;
+        EmitSignalPlayerDied();
+    }
     public string SaveLoadId { get; set; } = "player";
 
-	/*
-	 * #######
-	 * METHODS
-	 * #######
-	 */
-	
-	// ----- GODOT -----
-	public override void _Ready()
-	{
-		_controller = GetNode<Controller>("/root/Controller");
-		_sprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
-		
-		AddToGroup("SaveLoadCandidate");
-		// _origin = Position;
-		// _coordHist = new CoordHist(_origin);
+    public void UpdateSaveDataList(ref Dictionary data)
+    {
+        data.Add(SaveLoadId, new Dictionary
+        {
+            {
+                "health", Health
+            },
+            {
+                "humanity", Humanity
+            },
+            {
+                "inventory", Inventory.ToDict()
+            }
+        });
+    }
+
+    public void SetData(Dictionary data)
+    {
+        if (data.TryGetValue("health", out var health))
+            Health = (float)health;
+        if (data.TryGetValue("humanity", out var humanity))
+            Humanity = (float)humanity;
+        if (data.TryGetValue("inventory", out var inventory))
+            Inventory.LoadDict((Dictionary)inventory);
+    }
+
+    /*
+     * #######
+     * METHODS
+     * #######
+     */
+
+    // ----- GODOT -----
+    public override void _Ready()
+    {
+        _controller = GetNode<Controller>("/root/Controller");
+        _sprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
+
+        AddToGroup("SaveLoadCandidate");
+        // _origin = Position;
+        // _coordHist = new CoordHist(_origin);
         SpawnPoint = Position;
-		Health = MaxHealth; // in case controller isn't called for some reason
-		Humanity = MaxHumanity;
-	}
+        Health = MaxHealth; // in case controller isn't called for some reason
+        Humanity = MaxHumanity;
+    }
 
-	public override void _Process(double delta)
-	{
-		ZeroHumanityHealthTimer += (float)delta;
-		TimeSinceLastDamaged += (float)delta;
-		
-		UpdateTimeScale(delta);
-		ProcessCameraMovement();
-		UpdateTargetOutline();
-		UpdateDirection();
-		UpdateHumanity((float)delta);
-		UpdateRegeneration((float)delta);
-	}
+    public override void _Process(double delta)
+    {
+        ZeroHumanityHealthTimer += (float)delta;
+        TimeSinceLastDamaged += (float)delta;
 
-	public override void _PhysicsProcess(double delta)
-	{
-		// if (controller.TimeScale < 0)
-		// {
-		// 	var snapshot = coordHist.GetLatestAtOrBefore(controller.Elapsed);
-		// 	if (snapshot is { } position)
-		// 		Position = new Vector2(position.x, position.y);
-		// 	coordHist.RemoveAfter(controller.Elapsed);
-		// 	Velocity = Vector2.Zero;
-		// 	return;
-		// }
+        UpdateTimeScale(delta);
+        ProcessCameraMovement();
+        UpdateTargetOutline();
+        UpdateSpriteDirection();
+        UpdateHumanity((float)delta);
+        UpdateRegeneration((float)delta);
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        // if (controller.TimeScale < 0)
+        // {
+        // 	var snapshot = coordHist.GetLatestAtOrBefore(controller.Elapsed);
+        // 	if (snapshot is { } position)
+        // 		Position = new Vector2(position.x, position.y);
+        // 	coordHist.RemoveAfter(controller.Elapsed);
+        // 	Velocity = Vector2.Zero;
+        // 	return;
+        // }
 
         if (IsOnFloor())
         {
             _canWallJump = true;
         }
 
-		Vector2 velocity = Velocity;
+        var velocity = Velocity;
 
-		// Add the gravity.
-		if (!IsOnFloor())
-		{
-			velocity += GetGravity() * (float)delta;
-		}
+        // Add the gravity.
+        if (!IsOnFloor())
+        {
+            velocity += GetGravity() * (float)delta;
+        }
 
-		// Handle Jump.
-		if (Input.IsActionJustPressed("jump") && CanMove())
-		{
+        // Handle Jump.
+        if (Input.IsActionJustPressed("jump") && CanMove())
+        {
             if (IsOnFloor())
             {
                 velocity.Y = JumpVelocity;
@@ -155,383 +191,350 @@ public partial class Player : CharacterBody2D,
                 velocity.Y = JumpVelocity;
                 _canWallJump = false;
             }
-		}
-        
-		Vector2 dir = CanMove()
-			? Input.GetVector("move_left", "move_right", "ui_down", "ui_up")
-			: Vector2.Zero;
+        }
 
-		if (dir != Vector2.Zero)
-		{
-			velocity.X = dir.X * Speed;
-			_direction = dir;
-		}
-		else
-		{
-			velocity.X = Mathf.MoveToward(Velocity.X, 0, Speed);
-		}
+        var dir = CanMove()
+            ? Input.GetVector("move_left", "move_right", "ui_down", "ui_up")
+            : Vector2.Zero;
 
-		Velocity = velocity;
-		MoveAndSlide();
-		// _coordHist.Add(new CoordinatePair(Position.X, Position.Y, _controller.Elapsed));
+        if (dir != Vector2.Zero)
+        {
+            velocity.X = dir.X * Speed;
+            _direction = dir;
+        }
+        else
+        {
+            velocity.X = Mathf.MoveToward(Velocity.X, 0, Speed);
+        }
 
-		if (Position.Y > 5000) Die();
-	}
+        Velocity = velocity;
+        MoveAndSlide();
+        // _coordHist.Add(new CoordinatePair(Position.X, Position.Y, _controller.Elapsed));
 
-	public override void _Input(InputEvent @event)
-	{
-		if (@event.IsActionPressed("interact"))
-		{
-			AttemptInteract();
-		}
+        if (Position.Y > 5000) Die();
+    }
 
-		if (@event.IsActionPressed("attack"))
-		{
-			Attack();
-		}
+    public override void _Input(InputEvent @event)
+    {
+        if (@event.IsActionPressed("interact"))
+        {
+            AttemptInteract();
+        }
 
-		if 
-		(
-			@event.IsActionPressed("time_down") && 
-			!_slowdownHeld && 
-			!_speedupHeld && 
-			Inventory.HasTachyoConverter
-		)
-		{
-			_slowdownHeld = true;
-			_heldTimeScaleOrigin = GetTimeScaleStage(_controller.TimeScale);
-			_heldTimeScaleTarget = _heldTimeScaleOrigin > 0f ? 0f : -1f;
-			_heldTimeScaleTargetReached = false;
-			_timeScaleTarget = _heldTimeScaleTarget;
-		}
+        if (@event.IsActionPressed("attack"))
+        {
+            Attack();
+        }
 
-		if (@event.IsActionReleased("time_down") && _slowdownHeld)
-		{
-			_slowdownHeld = false;
-			_timeScaleTarget = _heldTimeScaleTargetReached
-				? _heldTimeScaleTarget
-				: _heldTimeScaleOrigin;
-			if (!_heldTimeScaleTargetReached)
-				_controller.TimeScale = _heldTimeScaleOrigin;
-		}
+        if
+        (
+            @event.IsActionPressed("time_down") &&
+            !_slowdownHeld &&
+            !_speedupHeld &&
+            Inventory.HasTachyoConverter &&
+            CanManipulateTime
+        )
+        {
+            _slowdownHeld = true;
+            _heldTimeScaleOrigin = GetTimeScaleStage(_controller.TimeScale);
+            _heldTimeScaleTarget = _heldTimeScaleOrigin > 0f ? 0f : -1f;
+            _heldTimeScaleTargetReached = false;
+            _timeScaleTarget = _heldTimeScaleTarget;
+        }
 
-		if 
-		(
-			@event.IsActionPressed("time_up") && 
-			!_speedupHeld && 
-			!_slowdownHeld && 
-			Inventory.HasTachyoConverter
-		)
-		{
-			_speedupHeld = true;
-			_heldTimeScaleOrigin = GetTimeScaleStage(_controller.TimeScale);
-			_heldTimeScaleTarget = _heldTimeScaleOrigin < 0f ? 0f : 1f;
-			_heldTimeScaleTargetReached = false;
-			_timeScaleTarget = _heldTimeScaleTarget;
-		}
+        if (@event.IsActionReleased("time_down") && _slowdownHeld)
+        {
+            _slowdownHeld = false;
+            _timeScaleTarget = _heldTimeScaleTargetReached
+                ? _heldTimeScaleTarget
+                : _heldTimeScaleOrigin;
+            if (!_heldTimeScaleTargetReached)
+                _controller.TimeScale = _heldTimeScaleOrigin;
+        }
 
-		if (@event.IsActionReleased("time_up") && _speedupHeld)
-		{
-			_speedupHeld = false;
-			_timeScaleTarget = _heldTimeScaleTargetReached
-				? _heldTimeScaleTarget
-				: _heldTimeScaleOrigin;
-			if (!_heldTimeScaleTargetReached)
-				_controller.TimeScale = _heldTimeScaleOrigin;
-		}
-	}
-	
-	// ----- MOVEMENT -----
-	private void UpdateDirection() => _sprite.FlipH = _direction.X switch
+        if
+        (
+            @event.IsActionPressed("time_up") &&
+            !_speedupHeld &&
+            !_slowdownHeld &&
+            Inventory.HasTachyoConverter &&
+            CanManipulateTime
+        )
+        {
+            _speedupHeld = true;
+            _heldTimeScaleOrigin = GetTimeScaleStage(_controller.TimeScale);
+            _heldTimeScaleTarget = _heldTimeScaleOrigin < 0f ? 0f : 1f;
+            _heldTimeScaleTargetReached = false;
+            _timeScaleTarget = _heldTimeScaleTarget;
+        }
+
+        if (@event.IsActionReleased("time_up") && _speedupHeld)
+        {
+            _speedupHeld = false;
+            _timeScaleTarget = _heldTimeScaleTargetReached
+                ? _heldTimeScaleTarget
+                : _heldTimeScaleOrigin;
+            if (!_heldTimeScaleTargetReached)
+                _controller.TimeScale = _heldTimeScaleOrigin;
+        }
+    }
+
+    // ----- MOVEMENT -----
+    private void UpdateSpriteDirection() => _sprite.FlipH = _direction.X switch
     {
         < 0 => true,
         > 0 => false,
         _ => _sprite.FlipH
     };
 
-    private bool CanMove()
-	{
-		return !( MovementBlocked || IsDead);
-	}
-	
-	private void ProcessCameraMovement()
-	{
-		CoordinateRange clamps;
-		try
-		{
-			clamps = Constants.MAX_CAMERA_CLAMPS[_controller.CurrentMap];
-		}
-		catch (KeyNotFoundException)
-		{
-			ErrorHelper.WarnOnceInScene(Errors.CameraClampsNotSet, this.ToString());
-			clamps = new CoordinateRange();
-		}
+    private bool CanMove() => !(MovementBlocked || IsDead);
 
-		_controller.Camera.Position = new Vector2
-		(
-			Mathf.Clamp (Position.X, clamps.X1, clamps.X2),
-			Mathf.Clamp (Position.Y, clamps.Y1, clamps.Y2)
-		);
-	}
-	
-	
-	public void Die()
-	{
-		Position = Vector2.Zero;
-		IsDead = true;
-		EmitSignalPlayerDied();
-	}
-	
-	private void AttemptInteract()
-	{
+    private void ProcessCameraMovement()
+    {
+        CoordinateRange clamps;
+        try
+        {
+            clamps = Constants.MAX_CAMERA_CLAMPS[_controller.CurrentMap];
+        }
+        catch (KeyNotFoundException)
+        {
+            ErrorHelper.WarnOnceInScene(Errors.CameraClampsNotSet, ToString());
+            clamps = new CoordinateRange();
+        }
+
+        _controller.Camera.Position = new Vector2
+        (
+            Mathf.Clamp(Position.X, clamps.X1, clamps.X2),
+            Mathf.Clamp(Position.Y, clamps.Y1, clamps.Y2)
+        );
+    }
+
+    private void AttemptInteract()
+    {
         // find a better way to handle this
-		if (_controller.InCutscene) return;
-		var targets = GetInteractablesWithinReach();
+        if (_controller.InCutscene) return;
+        var targets = GetInteractablesWithinReach();
 
-		if (targets.Count < 1) return;
-		var closest = GetClosestTarget(targets);
+        if (targets.Count < 1) return;
+        var closest = GetClosestTarget(targets);
 
-		// ReSharper disable once PossibleNullReferenceException
-		// closest will never be null
-		closest.Interact();
-	}
+        // ReSharper disable once PossibleNullReferenceException
+        // closest will never be null
+        closest.Interact();
+    }
 
-	private Entity.Entity GetClosestTarget(List<Entity.Entity> targets)
-	{
-		Entity.Entity closest = null;
-		foreach (var node in targets)
-		{
-			if (node is not Entity.Entity { Interactable: true } e) continue;
-			if (closest == null || node.Position.DistanceTo(Position) < closest.Position.DistanceTo(Position))
-			{
-				closest = e;
-			}
-		}
+    private Entity.Entity GetClosestTarget(List<Entity.Entity> targets)
+    {
+        Entity.Entity closest = null;
+        foreach (var node in targets)
+        {
+            if (node is not Entity.Entity { Interactable: true } e) continue;
+            if (closest == null || node.Position.DistanceTo(Position) < closest.Position.DistanceTo(Position))
+            {
+                closest = e;
+            }
+        }
 
-		return closest;
-	}
+        return closest;
+    }
 
-	private List<Entity.Entity> GetInteractablesWithinReach()
-	{
-		List<Entity.Entity> targets = GetInteractables();
-		List<Entity.Entity> targetsWithinReach = [];
+    private List<Entity.Entity> GetInteractablesWithinReach()
+    {
+        var targets = GetInteractables();
+        List<Entity.Entity> targetsWithinReach = [];
 
-		foreach (var target in targets)
-		{
-			if (IsWithinReach(target))
-			{
-				targetsWithinReach.Add(target);
-			}
-		}
+        foreach (var target in targets)
+        {
+            if (IsWithinReach(target))
+            {
+                targetsWithinReach.Add(target);
+            }
+        }
 
-		return targetsWithinReach;
-	}
-	
-	// holy yap
-	private bool IsWithinReach(Node2D target) => Mathf.Abs(target.Position.X - Position.X) <= _reach.X &&
-												 (target.Position.X - Position.X) * _direction.X >= 0;
+        return targetsWithinReach;
+    }
 
-	private List<Entity.Entity> GetInteractables() => _controller.GetNodesInGroup<Entity.Entity>("Interactable");
+    // holy yap
+    private bool IsWithinReach(Node2D target) => Mathf.Abs(target.Position.X - Position.X) <= _reach.X &&
+                                                 (target.Position.X - Position.X) * _direction.X >= 0;
+
+    private List<Entity.Entity> GetInteractables() => _controller.GetNodesInGroup<Entity.Entity>("Interactable");
 
     private List<Enemy> GetEnemies()
-	{
-		List<Enemy> targets = [];
-		
-		foreach (var node in GetTree().GetNodesInGroup("Enemy"))
-		{
-			var e = node as Enemy;
-			targets.Add(e);
-		}
+    {
+        List<Enemy> targets = [];
 
-		return targets;
-	}
+        foreach (var node in GetTree().GetNodesInGroup("Enemy"))
+        {
+            var e = node as Enemy;
+            targets.Add(e);
+        }
 
-	private List<Enemy> GetEnemiesWithinReach()
-	{
-		List<Enemy> targets = GetEnemies();
-		List<Enemy> targetsWithinReach = [];
+        return targets;
+    }
 
-		foreach (Enemy e in targets)
-		{
-			if (IsWithinReach(e))
-			{
-				targetsWithinReach.Add(e);
-			}
-		}
+    private List<Enemy> GetEnemiesWithinReach()
+    {
+        var targets = GetEnemies();
+        List<Enemy> targetsWithinReach = [];
 
-		return targetsWithinReach;
-	}
+        foreach (var e in targets)
+        {
+            if (IsWithinReach(e))
+            {
+                targetsWithinReach.Add(e);
+            }
+        }
 
-	private List<Node2D> SortClosestToPlayer(List<Node2D> nodes) =>
-		[.. nodes.OrderBy(node => node.Position.DistanceTo(this.Position))];
+        return targetsWithinReach;
+    }
 
-	private List<Enemy> SortClosestToPlayer(List<Enemy> nodes) =>
-		[.. nodes.OrderBy(node => node.Position.DistanceTo(this.Position))];
+    private List<Node2D> SortClosestToPlayer(List<Node2D> nodes) =>
+        [.. nodes.OrderBy(node => node.Position.DistanceTo(Position))];
 
-	private void UpdateTargetOutline()
-	{
-		var targets = GetInteractables();
-		foreach (var target in targets)
-		{
-			if (target is not { } e) continue;
-			e.SetOutline(false);
-		}
+    private List<Enemy> SortClosestToPlayer(List<Enemy> nodes) =>
+        [.. nodes.OrderBy(node => node.Position.DistanceTo(Position))];
 
-		if (targets.Count < 1) return;
-		var closest = GetClosestTarget(targets);
-		if (IsWithinReach(closest))
-		{ 
-			if (closest is Door { Locked: true } || closest is Door { Closable: false, IsOpen: true } || !closest.Interactable)
-			{
-				closest.SetOutline(true, pColor: Colors.Gray, showHint: false);
-			}
-			else
-			{
-				closest.SetOutline(true);
-			}
-		}
-	}
+    private void UpdateTargetOutline()
+    {
+        var targets = GetInteractables();
+        foreach (var target in targets)
+        {
+            if (target is not { } e) continue;
+            e.SetOutline(false);
+        }
 
-	private static float GetTimeScaleStage(double scale)
-	{
-		float absDistanceToZero = Mathf.Abs((float)scale);
-		float absDistanceToOne = Mathf.Abs((float)scale - 1f);
-		float absDistanceToNegativeOne = Mathf.Abs((float)scale + 1f);
+        if (targets.Count < 1) return;
+        var closest = GetClosestTarget(targets);
+        if (IsWithinReach(closest))
+        {
+            if (closest is Door { Locked: true } || closest is Door { Closable: false, IsOpen: true } || !closest.Interactable)
+            {
+                closest.SetOutline(true, Colors.Gray, showHint: false);
+            }
+            else
+            {
+                closest.SetOutline(true);
+            }
+        }
+    }
 
-		if (absDistanceToZero <= absDistanceToOne && absDistanceToZero <= absDistanceToNegativeOne)
-			return 0f;
-		if (absDistanceToOne < absDistanceToNegativeOne)
-			return 1f;
-		return -1f;
-	}
+    private static float GetTimeScaleStage(double scale)
+    {
+        float absDistanceToZero = Mathf.Abs((float)scale);
+        float absDistanceToOne = Mathf.Abs((float)scale - 1f);
+        float absDistanceToNegativeOne = Mathf.Abs((float)scale + 1f);
 
-	private void UpdateTimeScale(double delta)
-	{
-		float t = 1 - Mathf.Exp(-1.5f * (float)delta);
-		_controller.TimeScale += (_timeScaleTarget - _controller.TimeScale) * t;
+        if (absDistanceToZero <= absDistanceToOne && absDistanceToZero <= absDistanceToNegativeOne)
+            return 0f;
+        if (absDistanceToOne < absDistanceToNegativeOne)
+            return 1f;
+        return -1f;
+    }
 
-		if ((_slowdownHeld || _speedupHeld) &&
-			Mathf.Abs(_heldTimeScaleTarget - _controller.TimeScale) <= TimeScaleSnapZone)
-		{
-			_controller.TimeScale = _heldTimeScaleTarget;
-			_heldTimeScaleTargetReached = true;
-		}
-	}
+    private void UpdateTimeScale(double delta)
+    {
+        float t = 1 - Mathf.Exp(-1.5f * (float)delta);
+        _controller.TimeScale += (_timeScaleTarget - _controller.TimeScale) * t;
 
-	private void UpdateHumanity(float delta)
-	{
-		if (_controller.TimeScale < 1 && CanLoseHumanity)
-			Humanity -= Math.Abs(1 - _controller.FTimeScale) * delta * HUMANITY_LOSS_CONSTANT;
-		else
-			Humanity += delta;
+        if ((_slowdownHeld || _speedupHeld) &&
+            Mathf.Abs(_heldTimeScaleTarget - _controller.TimeScale) <= TimeScaleSnapZone)
+        {
+            _controller.TimeScale = _heldTimeScaleTarget;
+            _heldTimeScaleTargetReached = true;
+        }
+    }
+
+    private void UpdateHumanity(float delta)
+    {
+        if (_controller.TimeScale < 1 && CanLoseHumanity)
+            Humanity -= Math.Abs(1 - _controller.FTimeScale) * delta * HUMANITY_LOSS_CONSTANT;
+        else
+            Humanity += delta;
 
         // ReSharper disable once CompareOfFloatsByEqualityOperator
         if (Humanity == MaxHumanity) ZeroHumanityHealthTimer = 0;
 
-		if (_humanity <= 0 && ZeroHumanityHealthTimer >= 1) // cooldown
-		{
-			TakeDamage(3f);
-			ZeroHumanityHealthTimer = 0;
-		}
-	}
+        if (_humanity <= 0 && ZeroHumanityHealthTimer >= 1) // cooldown
+        {
+            TakeDamage(3f);
+            ZeroHumanityHealthTimer = 0;
+        }
+    }
 
-	public void SetHealth(float newHealth)
-	{
-		if (IsDead) return;
+    public void SetHealth(float newHealth)
+    {
+        if (IsDead) return;
 
-		if (newHealth < Health) TimeSinceLastDamaged = 0f;
-		Health = newHealth;
-		EmitSignalHealthChanged(Health);
-			
-		if (Health <= 0 && !IsDead) Die();
-	}
+        if (newHealth < Health) TimeSinceLastDamaged = 0f;
+        Health = newHealth;
+        EmitSignalHealthChanged(Health);
 
-	public void ChangeHealth(float dHealth) => SetHealth(Health + dHealth);
+        if (Health <= 0 && !IsDead) Die();
+    }
 
-	public void TakeDamage(float dmg, DamageType? damageType = null)
+    public void ChangeHealth(float dHealth) => SetHealth(Health + dHealth);
+
+    public void TakeDamage(float dmg, DamageType? damageType = null)
     {
         if (Invincible) return;
-        
-		TimeSinceLastDamaged = 0;
-		
-		// Stops the player from healing if Defense > Damage
-		ChangeHealth(Mathf.Min(0, -dmg + CalculateDefense(damageType))); 
-	}
 
-	public void Heal(float amount)
-	{
-		ChangeHealth(amount);
-	}
+        TimeSinceLastDamaged = 0;
 
-	public float CalculateDefense(DamageType? dType)
-	{
-		if (dType is null) return 0f;
+        // Stops the player from healing if Defense > Damage
+        ChangeHealth(Mathf.Min(0, -dmg + CalculateDefense(damageType)));
+    }
 
-		float d = 0;
-		
-		// TODO: Iterate through all equipped items / armor / active effects and add applicable defense
+    public void Heal(float amount)
+    {
+        ChangeHealth(amount);
+    }
 
-		return d;
-	}
+    public float CalculateDefense(DamageType? dType)
+    {
+        if (dType is null) return 0f;
 
-	public void Attack()
-	{
-		List<Enemy> targets = SortClosestToPlayer(GetEnemiesWithinReach());
-		List<Enemy> targetsToHit = [];
-		
-		for (int i = 0; i < targets.Count; i++)
-		{
-			if (i >= Mathf.Floor(Pierce)) break;
-			targetsToHit.Add(targets[i]);
-		}
+        float d = 0;
 
-		foreach (Enemy e in targetsToHit)
-		{
-			e.TakeDamage(CalculateAttackDamage());
-		}
+        // TODO: Iterate through all equipped items / armor / active effects and add applicable defense
 
-	}
+        return d;
+    }
 
-	public void UpdateRegeneration(float delta)
-	{
-		if (!(TimeSinceLastDamaged >= RegenThreshold)) return;
-		if (RegenTimer >= 2.5f)
-		{
-			Heal(3f);
-			RegenTimer = 0;
-		}
+    public void Attack()
+    {
+        var targets = SortClosestToPlayer(GetEnemiesWithinReach());
+        List<Enemy> targetsToHit = [];
 
-		RegenTimer += delta;
-	}
+        for (int i = 0; i < targets.Count && i <= Math.Floor(Pierce); i++)
+        {
+            targetsToHit.Add(targets[i]);
+        }
 
-	// attack stuff goes here;
-	public float CalculateAttackDamage()
-	{
-		return BaseAttack;
-	}
+        foreach (var e in targetsToHit)
+        {
+            e.TakeDamage(CalculateAttackDamage());
+        }
 
-	public void UseItem()
-	{
-		throw new NotImplementedException();
-	}
+    }
 
-	public void UpdateSaveDataList(ref Godot.Collections.Dictionary data)
-	{
-		data.Add(SaveLoadId, new Godot.Collections.Dictionary
-		{
-			{ "health", Health },
-			{ "humanity", Humanity },
-			{ "inventory", Inventory.ToDict() }
-		});
-	}
+    public void UpdateRegeneration(float delta)
+    {
+        if (!(TimeSinceLastDamaged >= RegenThreshold)) return;
+        if (RegenTimer >= 2.5f)
+        {
+            Heal(3f);
+            RegenTimer = 0;
+        }
 
-	public void SetData(Godot.Collections.Dictionary data)
-	{
-		if (data.TryGetValue("health", out var health))
-			Health = (float)health;
-		if (data.TryGetValue("humanity", out var humanity))
-			Humanity = (float)humanity;
-		if (data.TryGetValue("inventory", out var inventory))
-			Inventory.LoadDict((Godot.Collections.Dictionary)inventory);
-	}
+        RegenTimer += delta;
+    }
+
+    // attack stuff goes here;
+    public float CalculateAttackDamage() => BaseAttack;
+
+    public void UseItem()
+    {
+        throw new NotImplementedException();
+    }
 }

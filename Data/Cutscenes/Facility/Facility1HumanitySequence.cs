@@ -6,7 +6,7 @@ using Tachyogenesis.Scripts.Interfaces;
 namespace Tachyogenesis.Data.Cutscenes.Facility;
 
 /// <summary>
-/// The Cutscene that plays in Level 1 to teach about Humanity
+///     The Cutscene that plays in Level 1 to teach about Humanity
 /// </summary>
 public class Facility1HumanitySequence : Cutscene
 {
@@ -14,7 +14,7 @@ public class Facility1HumanitySequence : Cutscene
     {
         if (host is not Controller controller)
         {
-            ErrorHelper.Throw(Errors.CInvalidCutsceneHost, this.ToString(), $"Type Required: {nameof(Controller)}, given: {nameof(host.GetType)}");
+            ErrorHelper.Throw(Errors.CInvalidCutsceneHost, ToString(), $"Type Required: {nameof(Controller)}, given: {nameof(host.GetType)}");
             return;
         }
 
@@ -29,11 +29,12 @@ public class Facility1HumanitySequence : Cutscene
 
         await dialog.SystemMessage("If your Humanity drops below 0, you start losing health.");
         await gameManager.WaitForAction();
-        
+
         controller.Player.CanLoseHumanity = true;
+        controller.Player.CanManipulateTime = true;
         foreach (var node in controller.GetNodesInGroup<IFreezable>("BlockadeA"))
             node.Frozen = false;
-        
+
         dialog.Hide();
         LeaveCutscene(controller);
     }

@@ -1,4 +1,3 @@
-using System;
 using Godot;
 using Tachyogenesis.Data;
 
@@ -6,50 +5,49 @@ namespace Tachyogenesis.Scripts.UI;
 
 public partial class PauseMenu : Control
 {
-	private Controller _controller;
-	private Label _versionLabel;
-	
-	//temp
-	private Button _settingsButton;
-	
-	// Called when the node enters the scene tree for the first time.
-	public override void _Ready()
-	{
-		_controller = GetNode<Controller>("/root/Controller");
-		_settingsButton = GetNode<Button>("SettingsButton");
-		_versionLabel = GetNode<Label>("VersionLabel");
+    private Controller _controller;
 
-		_versionLabel.Text = $"Version {ProjectSettings.GetSetting("application/config/version", "???")}";
-	}
+    //temp
+    private Button _settingsButton;
+    private Label _versionLabel;
+
+    // Called when the node enters the scene tree for the first time.
+    public override void _Ready()
+    {
+        _controller = GetNode<Controller>("/root/Controller");
+        _settingsButton = GetNode<Button>("SettingsButton");
+        _versionLabel = GetNode<Label>("VersionLabel");
+
+        _versionLabel.Text = $"Version {ProjectSettings.GetSetting("application/config/version", "???")}";
+    }
 
 
-	private void OnContinueButton()
-	{
-		_controller.ResumeGame();
-	}
+    private void OnContinueButton()
+    {
+        _controller.ResumeGame();
+    }
 
-	private void OnQuitButton()
-	{
-		if (Constants.SKIP_QUIT_CONFIRMATION)
-		{
-			GetTree().Quit();
-		}
-		else
-		#pragma warning disable CS0162 // Unreachable code detected
-		{
-			Modal.Create(
-				this,
-				"Confirm Quit",
-				"Are you sure you want to quit?",
-			
-				(() => GetTree().Quit(), "Yes"), 
-				(static () => { }, "No"));
-		}
-		#pragma warning restore CS0162 // Unreachable code detected
-	}
+    private void OnQuitButton()
+    {
+        if (Constants.SKIP_QUIT_CONFIRMATION)
+        {
+            GetTree().Quit();
+        }
+        else
+#pragma warning disable CS0162 // Unreachable code detected
+        {
+            Modal.Create(
+                this,
+                "Confirm Quit",
+                "Are you sure you want to quit?",
+                (() => GetTree().Quit(), "Yes"),
+                (static () => { }, "No"));
+        }
+#pragma warning restore CS0162 // Unreachable code detected
+    }
 
-	private void OnSettingsButton()
-	{
-		_settingsButton.Text = "Under Construction";
-	}
+    private void OnSettingsButton()
+    {
+        _settingsButton.Text = "Under Construction";
+    }
 }

@@ -5,7 +5,7 @@ using Tachyogenesis.Scripts;
 namespace Tachyogenesis.Data.Cutscenes;
 
 /// <summary>
-/// The Cutscene that plays upon starting a new game
+///     The Cutscene that plays upon starting a new game
 /// </summary>
 public class IntroSequence : Cutscene
 {
@@ -13,7 +13,7 @@ public class IntroSequence : Cutscene
     {
         if (host is not Intro intro)
         {
-            ErrorHelper.Throw(Errors.CInvalidCutsceneHost, customMessage: $"Requires {typeof(Intro)} host (has {this.GetType()})");
+            ErrorHelper.Throw(Errors.CInvalidCutsceneHost, customMessage: $"Requires {typeof(Intro)} host (has {GetType()})");
             return;
         }
 
@@ -36,7 +36,7 @@ public class IntroSequence : Cutscene
             "[i][color=gray]The cryogenic hibernation pod from which you emerged let out a tired beep and whirred into standby.[/color][/i]");
         await gameManager.WaitForAction();
 
-        await dialog.Typewriter("...", "???", 1/6f);
+        await dialog.Typewriter("...", "???", 1 / 6f);
         await gameManager.WaitForAction();
 
         await dialog.Typewriter("[i][color=gray]You look around, nervous and confused.[/color][/i]");

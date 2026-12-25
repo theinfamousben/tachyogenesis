@@ -6,10 +6,14 @@ using Tachyogenesis.Types;
 namespace Tachyogenesis.Data;
 
 /// <summary>
-/// Global constants for the game go here
+///     Global constants for the game go here
 /// </summary>
 public static class Constants
 {
+
+    public const bool IS_PLAYSTATION = false;
+
+    public const bool SKIP_QUIT_CONFIRMATION = true;
     public static readonly Dictionary<string, CoordinateRange> MAX_CAMERA_CLAMPS = new()
     {
         // { "facility_0", new CoordinateRange(0, float.MaxValue,16, 1000) },
@@ -18,12 +22,10 @@ public static class Constants
 
     public static readonly Dictionary<string, Vector2> SPAWNPOINT_LOCATIONS = new()
     {
-	    { "facility_2_spawn0", new Vector2(-144f, -16f) }
+        {
+            "facility_2_spawn0", new Vector2(-144f, -16f)
+        }
     };
-
-    public const bool IS_PLAYSTATION = false;
     public static readonly Vector2 DEFAULT_CAMERA_ZOOM = new(2.0f, 2.0f);
     public static readonly string SAVE_DIR = OS.HasFeature("editor") ? "res://custom_user" : "user://saves";
-
-    public const bool SKIP_QUIT_CONFIRMATION = true;
 }

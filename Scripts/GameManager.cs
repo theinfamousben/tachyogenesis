@@ -1,9 +1,8 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Text.Json;
 using System.Threading.Tasks;
 using Godot;
+using Godot.Collections;
 using Tachyogenesis.Data;
 using Tachyogenesis.Scripts.Interfaces;
 using Tachyogenesis.Types;
@@ -22,7 +21,7 @@ public sealed partial class GameManager : Node
 
     public override void _Ready()
     {
-	    MusicManager = GetNode<MusicManager>("/root/MusicManager");
+        MusicManager = GetNode<MusicManager>("/root/MusicManager");
     }
 
     public async Task WaitForAction(string[] actions = null)
@@ -35,8 +34,8 @@ public sealed partial class GameManager : Node
     }
 
     public async Task WaitForAction(string action) => await WaitForAction([action]);
-    
-	public async Task WaitForSeconds(float seconds) 
+
+    public async Task WaitForSeconds(float seconds)
         => await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
 
     public void SetPlayerState(PlayerState state) => _playerState = state;
@@ -44,8 +43,8 @@ public sealed partial class GameManager : Node
 
     public override void _Input(InputEvent @event)
     {
-        if(@event.IsActionPressed("interact")) EmitSignalInteractKeyPressed();
-        
+        if (@event.IsActionPressed("interact")) EmitSignalInteractKeyPressed();
+
         switch (@event)
         {
             case InputEventMouse:
@@ -54,8 +53,8 @@ public sealed partial class GameManager : Node
                 break;
             case InputEventJoypadMotion:
             case InputEventJoypadButton:
-                InputMethod = Constants.IS_PLAYSTATION 
-                    ? KeyHint.Input.PS 
+                InputMethod = Constants.IS_PLAYSTATION
+                    ? KeyHint.Input.PS
                     : KeyHint.Input.Xbox;
                 break;
             // Setting up PlayStation controllers requires knowing whether the connected controller *is* a PlayStation
@@ -66,90 +65,99 @@ public sealed partial class GameManager : Node
 
     public void SaveGame(string spawnpointId, string saveName = "savegame")
     {
-	    var controller = GetNodeOrNull<Controller>("/root/Controller");
-	    if (controller is null)
-	    {
-		    ErrorHelper.Throw(Errors.SLControllerNodeNotSet);
-		    return;
-	    }
+        var controller = GetNodeOrNull<Controller>("/root/Controller");
+        if (controller is null)
+        {
+            ErrorHelper.Throw(Errors.SLControllerNodeNotSet);
+            return;
+        }
 
-	    string savePath = $"{Constants.SAVE_DIR}/{saveName}.json";
+        string savePath = $"{Constants.SAVE_DIR}/{saveName}.json";
 
-	    Godot.Collections.Dictionary dataToSave = new()
-	    {
-		    { "gameVersion", ProjectSettings.GetSetting("application/config/version")},
-		    { "saveFileSchema", 1},
-		    { "savedAt", Time.GetDatetimeStringFromSystem() },
-		    { 
-			    "game", 
-			    new Godot.Collections.Dictionary()
-				{
-					{ "map", controller.CurrentMap },
-					{ "spawnpointId", spawnpointId },
-				}
-		    }
-	    };
-	    
-	    foreach (var node in controller.GetNodesInGroup<ISaveLoadCandidate>("SaveLoadCandidate"))
-	    {
-		    node.UpdateSaveDataList(ref dataToSave);
-	    }
+        Dictionary dataToSave = new()
+        {
+            {
+                "gameVersion", ProjectSettings.GetSetting("application/config/version")
+            },
+            {
+                "saveFileSchema", 1
+            },
+            {
+                "savedAt", Time.GetDatetimeStringFromSystem()
+            },
+            {
+                "game", new Dictionary
+                {
+                    {
+                        "map", controller.CurrentMap
+                    },
+                    {
+                        "spawnpointId", spawnpointId
+                    }
+                }
+            }
+        };
 
-	    if (!DirAccess.DirExistsAbsolute(ProjectSettings.GlobalizePath($"{Constants.SAVE_DIR}")))
-	    {
-		    ErrorHelper.Warn(Errors.SLSaveDirectoryNotFound, customMessage: $"Creating at \"{Constants.SAVE_DIR}\"...");
-		    DirAccess.MakeDirAbsolute(ProjectSettings.GlobalizePath($"{Constants.SAVE_DIR}"));
-	    }
+        foreach (var node in controller.GetNodesInGroup<ISaveLoadCandidate>("SaveLoadCandidate"))
+        {
+            node.UpdateSaveDataList(ref dataToSave);
+        }
 
-	    using var saveFile = FileAccess.Open(savePath, FileAccess.ModeFlags.Write);
-	    if (saveFile is null)
-	    {
-		    ErrorHelper.Throw(Errors.SLSaveFileIsNull, customMessage: $"Save File Path: {savePath}\nAbsolute Path: {ProjectSettings.GlobalizePath(savePath)}\nError: {FileAccess.GetOpenError()}");
-		    return;
-	    }
-	    
-	    saveFile.StoreLine(Json.Stringify(dataToSave));
+        if (!DirAccess.DirExistsAbsolute(ProjectSettings.GlobalizePath($"{Constants.SAVE_DIR}")))
+        {
+            ErrorHelper.Warn(Errors.SLSaveDirectoryNotFound, customMessage: $"Creating at \"{Constants.SAVE_DIR}\"...");
+            DirAccess.MakeDirAbsolute(ProjectSettings.GlobalizePath($"{Constants.SAVE_DIR}"));
+        }
+
+        using var saveFile = FileAccess.Open(savePath, FileAccess.ModeFlags.Write);
+        if (saveFile is null)
+        {
+            ErrorHelper.Throw(Errors.SLSaveFileIsNull, customMessage: $"Save File Path: {savePath}\nAbsolute Path: {ProjectSettings.GlobalizePath(savePath)}\nError: {FileAccess.GetOpenError()}");
+            return;
+        }
+
+        saveFile.StoreLine(Json.Stringify(dataToSave));
     }
 
     public void LoadGame(string saveName)
     {
-	    const int saveFileSchema = 1;
-	    if (string.IsNullOrWhiteSpace(saveName)) return;
+        const int saveFileSchema = 1;
+        if (string.IsNullOrWhiteSpace(saveName)) return;
 
-	    saveName = saveName.TrimSuffix(".sav");
-	    string savePath = $"{Constants.SAVE_DIR}/{saveName}.json";
-	    if (!FileAccess.FileExists(savePath)) return;
+        saveName = saveName.TrimSuffix(".sav");
+        string savePath = $"{Constants.SAVE_DIR}/{saveName}.json";
+        if (!FileAccess.FileExists(savePath)) return;
 
-	    using var saveFile = FileAccess.Open(savePath, FileAccess.ModeFlags.Read);
-	    if (saveFile is null) return;
-	    
-	    var saveData = (Godot.Collections.Dictionary)(Variant)saveFile.GetAsText();
-	    if (!saveData.TryGetValue("game", out var value)) return; // TODO: ADD ERROR
-	    var game = (Godot.Collections.Dictionary)value;
+        using var saveFile = FileAccess.Open(savePath, FileAccess.ModeFlags.Read);
+        if (saveFile is null) return;
 
-	    if ((int)game["saveFileSchema"] != saveFileSchema)
-	    {
-		    ErrorHelper.Warn(Errors.SLSaveFileVersionMismatch);
-	    }
+        var saveData = (Dictionary)(Variant)saveFile.GetAsText();
+        if (!saveData.TryGetValue("game", out var value)) return; // TODO: ADD ERROR
+        var game = (Dictionary)value;
 
-	    string[] mapParts = ((string)game["map"]).Split("_");
-	    GetTree().ChangeSceneToFile($"res://Scenes/Map/{mapParts[0]}/{mapParts[1]}");
+        if ((int)game["saveFileSchema"] != saveFileSchema)
+        {
+            ErrorHelper.Warn(Errors.SLSaveFileVersionMismatch);
+        }
 
-	    var controller = GetNodeOrNull<Controller>("/root/Controller");
+        string[] mapParts = ((string)game["map"]).Split("_");
+        GetTree().ChangeSceneToFile($"res://Scenes/Map/{mapParts[0]}/{mapParts[1]}");
 
-	    if (Constants.SPAWNPOINT_LOCATIONS.TryGetValue((string)game["spawnpointId"], out var loc))
-		    controller.Player.Position = loc;
+        var controller = GetNodeOrNull<Controller>("/root/Controller");
 
-	    foreach (var node in controller.GetNodesInGroup<ISaveLoadCandidate>("SaveLoadCandidate"))
-	    {
-		    if (saveData.ContainsKey(node.SaveLoadId))
-		    {
-			    node.SetData((Godot.Collections.Dictionary)saveData[node.SaveLoadId]);
-		    }
-	    }
+        if (Constants.SPAWNPOINT_LOCATIONS.TryGetValue((string)game["spawnpointId"], out var loc))
+            controller.Player.Position = loc;
+
+        foreach (var node in controller.GetNodesInGroup<ISaveLoadCandidate>("SaveLoadCandidate"))
+        {
+            if (saveData.ContainsKey(node.SaveLoadId))
+            {
+                node.SetData((Dictionary)saveData[node.SaveLoadId]);
+            }
+        }
     }
-    
-    
+
+
     // TODO: MOVE THESE SOMEWHERE ELSE; KEEP GAME MANAGER AS SHORT AS POSSIBLE
     public string DirKeysBBCode() => InputMethod switch
     {
@@ -159,7 +167,7 @@ public sealed partial class GameManager : Node
         // TODO: Implement icons
         _ => throw new ArgumentOutOfRangeException()
     };
-    
+
     public string InteractKeyBBCode() => InputMethod switch
     {
         KeyHint.Input.PC => "[img=32x32 region=160,0,32,32]res://Media/Images/UI/keyhint_pc.png[/img]",

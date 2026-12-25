@@ -1,5 +1,3 @@
-using System;
-using System.Collections;
 using System.Collections.Generic;
 using Godot;
 
@@ -7,8 +5,8 @@ namespace Tachyogenesis.Types;
 
 public class CoordHist(Vector2 origin)
 {
-    private CoordinatePair Origin { get; } = new( x: origin.X, y: origin.Y );
     private readonly List<CoordinatePair> _entries = [];
+    private CoordinatePair Origin { get; } = new(origin.X, origin.Y);
 
     public void Add(CoordinatePair entry)
     {
@@ -27,7 +25,7 @@ public class CoordHist(Vector2 origin)
 
     public CoordinatePair? GetLatestAtOrBefore(double time)
     {
-        for (var i = _entries.Count - 1; i >= 0; i--)
+        for (int i = _entries.Count - 1; i >= 0; i--)
         {
             if (_entries[i].time <= time) return _entries[i];
         }
@@ -44,6 +42,10 @@ public class CoordHist(Vector2 origin)
 
 public record struct CoordinatePair
 {
+    public readonly float time;
+
+    public readonly float x;
+    public readonly float y;
     public CoordinatePair(float x, float y, float time)
     {
         this.x = x;
@@ -63,8 +65,4 @@ public record struct CoordinatePair
         this.x = x;
         this.y = y;
     }
-
-    public readonly float x;
-    public readonly float y;
-    public readonly float time;
 }

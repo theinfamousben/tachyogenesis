@@ -1,35 +1,35 @@
-using System;
-using System.Collections.Generic;
-using Godot;
+using Godot.Collections;
 
 namespace Tachyogenesis.Scripts;
 
 public class Inventory
 {
     // ----- ITEMS ------
-    
+
     // Unique Items
-    public bool HasTachyoConverter = false;
+    public bool HasTachyoConverter;
 
 
     // ----- METHODS ------
-    public Godot.Collections.Dictionary ToDict() => new()
+    public Dictionary ToDict() => new()
     {
-	    { "hasTachyoConverter", HasTachyoConverter },
+        {
+            "hasTachyoConverter", HasTachyoConverter
+        }
     };
 
-    public void LoadDict(Godot.Collections.Dictionary dict)
+    public void LoadDict(Dictionary dict)
     {
-	    foreach ((Variant key, Variant value) in dict)
-	    {
-		    string k = key.AsString();
-		    
-		    switch (k)
-		    {
-			    case "hasTachyoConverter":
-				    HasTachyoConverter = (bool) value;
-				    break;
-		    }
-	    }
+        foreach (var (key, value) in dict)
+        {
+            string k = key.AsString();
+
+            switch (k)
+            {
+                case "hasTachyoConverter":
+                    HasTachyoConverter = (bool)value;
+                    break;
+            }
+        }
     }
 }

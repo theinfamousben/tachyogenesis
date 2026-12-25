@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using Godot;
 using Tachyogenesis.Data.Cutscenes.Facility;
 using Tachyogenesis.Scripts.Interfaces;
 
@@ -11,9 +9,15 @@ public class CallOnLoad(Controller host)
 {
     public readonly Dictionary<string, Action> Levels = new()
     {
-        { "facility_0", new Levels(host).Facility0 },
-        { "facility_1", new Levels(host).Facility1 },
-        { "facility_2", new Levels(host).Facility2 },
+        {
+            "facility_0", new Levels(host).Facility0
+        },
+        {
+            "facility_1", new Levels(host).Facility1
+        },
+        {
+            "facility_2", new Levels(host).Facility2
+        }
     };
 }
 
@@ -27,7 +31,7 @@ file class Levels
     {
         this.host = host;
     }
-    
+
     // ----- FACILITY -----
 
     // An override for if directly spawning into the level as 
@@ -39,8 +43,8 @@ file class Levels
         host.Hud.TimeScaleContainer.Show();
         host.Hud.HumanityContainer.Show();
     }
-    
-    
+
+
     internal void Facility0()
     {
         // _host.Hud.timeScaleContainer.Hide();
@@ -53,13 +57,14 @@ file class Levels
     internal void Facility1()
     {
         FacilityHandleDirectStart();
-        
+
         host.Player.CanLoseHumanity = false;
+        host.Player.CanManipulateTime = false;
         foreach (var node in host.GetNodesInGroup<IFreezable>("BlockadeA"))
             node.Frozen = true;
         foreach (var node in host.GetNodesInGroup<IFreezable>("BlockadeB"))
             node.Frozen = true;
-        
+
         _ = new Facility1HumanitySequence().Play(host);
     }
 

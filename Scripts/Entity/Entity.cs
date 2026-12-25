@@ -5,45 +5,42 @@ using Tachyogenesis.Types;
 
 namespace Tachyogenesis.Scripts.Entity;
 
-/**
- *
- * #### NOTICE FOR SETTING UP NEW ENTITIES ####
- *
- * Scene tree layout
- *  --> copy exactly or call GetNode() for each changed element or the script doesn't work ;-;
- *
- * Entity Node
- * |- [AnimatedSprite2D] Sprite
- * \ All other nodes you might desire
- *
- */
-
+/// #### NOTICE FOR SETTING UP NEW ENTITIES ####
+/// 
+/// Scene tree layout
+/// --> copy exactly or call GetNode() for each changed element or the script doesn't work ;-;
+/// 
+/// Entity Node
+/// |- [AnimatedSprite2D] Sprite
+/// \ All other nodes you might desire
 /// <summary>
-/// The head class for all entities.
+///     The head class for all entities.
 /// </summary>
-public partial class Entity : CharacterBody2D, 
-	IFreezable,
-	IPerishable
+public partial class Entity : CharacterBody2D,
+    IFreezable,
+    IPerishable
 {
-    public bool Interactable { get; protected init; }
-    public float Health { get; private set; }
-    public float MaxHealth { get; protected init; }
-    public bool Invincible { get; set; }
-    public bool Frozen { get; set; }
-
-    // ----- Nodes -----
-    public Controller Controller { get; protected set; }
-    public AnimatedSprite2D Sprite { get; protected set; }
-    public ShaderMaterial ShaderMaterial { get; protected set; }
+    private float _interactTimer;
 
     private bool _outlineEnabled = true;
-    private float _interactTimer;
 
     protected Entity()
     {
         Invincible = false;
         Interactable = false;
     }
+    public bool Interactable { get; protected init; }
+    public float Health { get; private set; }
+    public float MaxHealth { get; protected init; }
+    public bool Invincible { get; set; }
+
+    // ----- Nodes -----
+    public Controller Controller { get; protected set; }
+    public AnimatedSprite2D Sprite { get; protected set; }
+    public ShaderMaterial ShaderMaterial { get; protected set; }
+    public bool Frozen { get; set; }
+
+    public virtual void Die() => QueueFree();
 
     public override void _Ready()
     {
@@ -53,9 +50,10 @@ public partial class Entity : CharacterBody2D,
         if (Interactable) AddToGroup("Interactable");
         if (this is ISaveLoadCandidate c)
         {
-	        AddToGroup("SaveLoadCandidate");
-	        c.SaveLoadId ??= $"{GetParent().Name}.{Name}";
+            AddToGroup("SaveLoadCandidate");
+            c.SaveLoadId ??= $"{GetParent().Name}.{Name}";
         }
+
         AddToGroup("Entity");
         Sprite = GetNode<AnimatedSprite2D>("Sprite");
         ShaderMaterial = (ShaderMaterial)Sprite.Material.Duplicate();
@@ -68,7 +66,7 @@ public partial class Entity : CharacterBody2D,
     {
         if (Frozen) return;
     }
-    
+
 
     public virtual void SetHealth(float health)
     {
@@ -84,13 +82,11 @@ public partial class Entity : CharacterBody2D,
 
     public virtual void TakeDamage(float dmg) => ChangeHealth(-dmg);
 
-    public virtual void Die() => QueueFree();
-
     public virtual void Interact() { }
 
     public virtual void SetOutline(bool enabled, Color? pColor = null, bool showBorder = true, bool showHint = true)
     {
-        var color = pColor ?? new Color(1, 1, 1, 1);
+        var color = pColor ?? new Color(1, 1, 1);
 
         if (enabled && showHint && !HasNode("KeyHint"))
         {
@@ -100,7 +96,10 @@ public partial class Entity : CharacterBody2D,
             instance.Name = "KeyHint";
             var spriteNode = instance.GetNode<AnimatedSprite2D>("AnimatedSprite2D");
             spriteNode.Scale = new Vector2(0.67f, 0.67f);
-            spriteNode.Position = spriteNode.Position with { Y = -32f };
+            spriteNode.Position = spriteNode.Position with
+            {
+                Y = -32f
+            };
             spriteNode.Animation = KeyHint.InputToString[Controller.GameManager.InputMethod];
             spriteNode.Frame = KeyHint.GetKey("interact", Controller.GameManager.InputMethod);
             AddChild(instance);
@@ -124,7 +123,7 @@ public partial class Entity : CharacterBody2D,
         }
         catch (NullReferenceException)
         {
-            ErrorHelper.ThrowOnce(Errors.OutlineMaterialNotSet, this.ToString());
+            ErrorHelper.ThrowOnce(Errors.OutlineMaterialNotSet, ToString());
         }
     }
 }

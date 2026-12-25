@@ -1,76 +1,83 @@
-using System;
 using System.Collections.Generic;
 using Godot;
 
 namespace Tachyogenesis.Scripts.Entity.StaticInteractableObject;
 
 /// <summary>
-/// A door. :3
+///     A door. :3
 /// </summary>
 public partial class Door : StaticInteractableObject
 {
-	// --- Bools ---
-	[ExportGroup("Properties")]
-	[Export] public bool Locked { get; set; } = false;
-	[Export] public bool IsOpen { get; set; } = false;
-	[Export] public bool Closable { get; set; } = true;
-    [Export] public DoorSkin DoorSkin { get; set; } = DoorSkin.Facility;
-    
-    protected DoorType DoorType { get; init; } = DoorType.Default;
-	
-	// --- Nodes ---
-	private CollisionShape2D _collisionShape;
 
     private readonly Dictionary<(DoorSkin skin, DoorType type, bool open), int> _spriteFrameFromDoor = new()
     {
-        { (DoorSkin.Facility, DoorType.Default, false), 0 },
-        { (DoorSkin.Facility, DoorType.Default, true), 1 },
-        { (DoorSkin.Facility, DoorType.Inset, false), 2 },
-        { (DoorSkin.Facility, DoorType.Inset, true), 3 },
+        {
+            (DoorSkin.Facility, DoorType.Default, false), 0
+        },
+        {
+            (DoorSkin.Facility, DoorType.Default, true), 1
+        },
+        {
+            (DoorSkin.Facility, DoorType.Inset, false), 2
+        },
+        {
+            (DoorSkin.Facility, DoorType.Inset, true), 3
+        }
     };
+
+    // --- Nodes ---
+    private CollisionShape2D _collisionShape;
+    // --- Bools ---
+    [ExportGroup("Properties")]
+    [Export] public bool Locked { get; set; }
+    [Export] public bool IsOpen { get; set; }
+    [Export] public bool Closable { get; set; } = true;
+    [Export] public DoorSkin DoorSkin { get; set; } = DoorSkin.Facility;
+
+    protected DoorType DoorType { get; init; } = DoorType.Default;
 
     public override void _Ready()
     {
         base._Ready();
-        
-		// sprite = GetNode<AnimatedSprite2D>("Sprite");
+
+        // sprite = GetNode<AnimatedSprite2D>("Sprite");
         Sprite.Animation = "default";
-		_collisionShape = GetNode<CollisionShape2D>("CollisionShape2D");
+        _collisionShape = GetNode<CollisionShape2D>("CollisionShape2D");
 
-		// Set up Door State
-		if (IsOpen) 
-			Open();
-		else 
-			Close();
-	}
+        // Set up Door State
+        if (IsOpen)
+            Open();
+        else
+            Close();
+    }
 
-	public override void Interact()
-	{
-		if (Locked) return;
+    public override void Interact()
+    {
+        if (Locked) return;
 
-		if (IsOpen && Closable)
-		{
-			Close();
-		}
-		else
-		{
-			Open();
-		}
-        
+        if (IsOpen && Closable)
+        {
+            Close();
+        }
+        else
+        {
+            Open();
+        }
+
         IsOpen = !IsOpen;
-	}
+    }
 
-	public void Open()
+    public void Open()
     {
         Sprite.Frame = _spriteFrameFromDoor[(DoorSkin, DoorType, true)];
         SetCollision(false);
-	}
+    }
 
-	public void Close()
+    public void Close()
     {
         Sprite.Frame = _spriteFrameFromDoor[(DoorSkin, DoorType, false)];
         SetCollision(true);
-	}
+    }
 
     public void SetCollision(bool enabled)
     {

@@ -2,13 +2,14 @@ namespace Tachyogenesis.Scripts.Entity.NPC;
 
 public partial class NPC : Entity
 {
-    protected NPCType NPCType { get; init; }
 
     protected NPC()
     {
-        
+
     }
+    protected NPCType NPCType { get; init; }
 }
+
 public enum NPCType
 {
     None,

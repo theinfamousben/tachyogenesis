@@ -9,6 +9,6 @@ public partial class InsetDoor : Door
 
     public override void Interact()
     {
-        
+
     }
 }

@@ -29,7 +29,6 @@ public partial class PhysicsObject : RigidBody2D, IFreezable
         if (Frozen)
         {
             Freeze = true;
-            return;
         }
         else
         {
