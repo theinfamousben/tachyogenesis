@@ -4,7 +4,7 @@ using Tachyogenesis.Scripts.UI;
 
 namespace Tachyogenesis.Scripts;
 
-public partial class Intro : Node2D
+public partial class Intro : Control
 {
     public DialogBox Dialog { get; private set; }
 

@@ -10,19 +10,21 @@ public partial class ErrorHelper : Node
     private static readonly List<Error> Errors =
     [
         // --- MISC ---
-        new("Camera Clamps Not Set", Scripts.Errors.CameraClampsNotSet),
-        new("Outline Material Not Set", Scripts.Errors.OutlineMaterialNotSet),
-        new("On-Load Method not declared", Scripts.Errors.OnLoadMethodNotDeclared),
+        new("Camera Clamps Not Set", ErrorEnums.CameraClampsNotSet),
+        new("Outline Material Not Set", ErrorEnums.OutlineMaterialNotSet),
+        new("On-Load Method not declared", ErrorEnums.OnLoadMethodNotDeclared),
 
         // --- CUTSCENES ---
-        new("Invalid Cutscene Host", Scripts.Errors.CInvalidCutsceneHost),
+        new("Invalid Cutscene Host", ErrorEnums.CInvalidCutsceneHost),
 
         // --- SAVE/LOAD ---
-        new("Controller Node not set", Scripts.Errors.SLControllerNodeNotSet),
-        new("Save File created in different version", Scripts.Errors.SLSaveFileVersionMismatch),
-        new("Could not open save file", Scripts.Errors.SLSaveFileIsNull),
-        new("Save Directory not found", Scripts.Errors.SLSaveDirectoryNotFound),
-        new("Node not found in Scene tree", Scripts.Errors.SLMissingNodeInTree)
+        new("Controller Node not set", ErrorEnums.SLControllerNodeNotSet),
+        new("Save File created in different version", ErrorEnums.SLSaveFileVersionMismatch),
+        new("Could not open save file", ErrorEnums.SLSaveFileIsNull),
+        new("Save Directory not found", ErrorEnums.SLSaveDirectoryNotFound),
+        new("Node not found in Scene tree", ErrorEnums.SLMissingNodeInTree),
+        new("No \"game\" section in save file", ErrorEnums.SLNoGameSectionInSaveFile),
+        new("Save File not found", ErrorEnums.SLSaveFileNotFound)
     ];
 
     public static void SceneChanged()
@@ -33,7 +35,7 @@ public partial class ErrorHelper : Node
         }
     }
 
-    public static Error GetError(Errors e) => Errors.Find(error => error.ErrorEnum == e);
+    public static Error GetError(ErrorEnums e) => Errors.Find(error => error.ErrorEnum == e);
 
     // ----- ERRORS -----
     public static void ThrowOnce(Error e, string caller = NotSetPlaceholder, string customMessage = null)
@@ -42,7 +44,7 @@ public partial class ErrorHelper : Node
         Throw(e, caller, customMessage);
     }
 
-    public static void ThrowOnce(Errors errorEnum, string caller = NotSetPlaceholder, string customMessage = null)
+    public static void ThrowOnce(ErrorEnums errorEnum, string caller = NotSetPlaceholder, string customMessage = null)
         => ThrowOnce(GetError(errorEnum), caller, customMessage);
 
     public static void ThrowOnceInScene(Error e, string caller = NotSetPlaceholder, string customMessage = null)
@@ -51,7 +53,7 @@ public partial class ErrorHelper : Node
         Throw(e, caller, customMessage);
     }
 
-    public static void ThrowOnceInScene(Errors errorEnum, string caller = NotSetPlaceholder, string customMessage = null)
+    public static void ThrowOnceInScene(ErrorEnums errorEnum, string caller = NotSetPlaceholder, string customMessage = null)
         => ThrowOnceInScene(GetError(errorEnum), caller, customMessage);
 
     public static void Throw(Error e, string caller = NotSetPlaceholder, string customMessage = null)
@@ -61,7 +63,7 @@ public partial class ErrorHelper : Node
         e.ThrownInScene = true;
     }
 
-    public static void Throw(Errors errorEnum, string caller = NotSetPlaceholder, string customMessage = null)
+    public static void Throw(ErrorEnums errorEnum, string caller = NotSetPlaceholder, string customMessage = null)
         => Throw(GetError(errorEnum), caller, customMessage);
 
     // ----- WARNINGS -----
@@ -72,7 +74,7 @@ public partial class ErrorHelper : Node
         Warn(e, caller, customMessage);
     }
 
-    public static void WarnOnce(Errors errorEnum, string caller = NotSetPlaceholder, string customMessage = null)
+    public static void WarnOnce(ErrorEnums errorEnum, string caller = NotSetPlaceholder, string customMessage = null)
         => WarnOnce(GetError(errorEnum), caller, customMessage);
 
     public static void WarnOnceInScene(Error e, string caller = NotSetPlaceholder, string customMessage = null)
@@ -81,7 +83,7 @@ public partial class ErrorHelper : Node
         Warn(e, caller, customMessage);
     }
 
-    public static void WarnOnceInScene(Errors errorEnum, string caller = NotSetPlaceholder, string customMessage = null)
+    public static void WarnOnceInScene(ErrorEnums errorEnum, string caller = NotSetPlaceholder, string customMessage = null)
         => WarnOnceInScene(GetError(errorEnum), caller, customMessage);
 
     public static void Warn(Error e, string caller = NotSetPlaceholder, string customMessage = null)
@@ -91,18 +93,18 @@ public partial class ErrorHelper : Node
         e.ThrownInScene = true;
     }
 
-    public static void Warn(Errors errorEnum, string caller = NotSetPlaceholder, string customMessage = null)
+    public static void Warn(ErrorEnums errorEnum, string caller = NotSetPlaceholder, string customMessage = null)
         => Warn(GetError(errorEnum), caller, customMessage);
 }
 
 public class Error
 {
 
-    public readonly Errors ErrorEnum;
+    public readonly ErrorEnums ErrorEnum;
     public readonly string Msg;
     public bool Thrown;
     public bool ThrownInScene;
-    public Error(string msg, Errors errorEnum, bool thrown = false)
+    public Error(string msg, ErrorEnums errorEnum, bool thrown = false)
     {
         Msg = msg;
         ErrorEnum = errorEnum;
@@ -116,7 +118,7 @@ public class Error
     }
 }
 
-public enum Errors
+public enum ErrorEnums
 {
     // --- MISC ---
     CameraClampsNotSet,
@@ -131,5 +133,7 @@ public enum Errors
     SLSaveFileVersionMismatch,
     SLSaveFileIsNull,
     SLSaveDirectoryNotFound,
-    SLMissingNodeInTree
+    SLSaveFileNotFound,
+    SLMissingNodeInTree,
+    SLNoGameSectionInSaveFile
 }

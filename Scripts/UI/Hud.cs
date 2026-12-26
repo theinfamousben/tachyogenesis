@@ -9,29 +9,29 @@ public partial class Hud : Control
 
     public Label ElapsedTimeLabel;
 
-    public Node2D HealthContainer;
+    public HBoxContainer HealthContainer;
     public RichTextLabel HealthLabel;
 
-    public Node2D HumanityContainer;
+    public HBoxContainer HumanityContainer;
     public RichTextLabel HumanityLabel;
 
-    public Node2D TimeScaleContainer;
-    public Label TimeScaleLabel;
+    public HBoxContainer TimeScaleContainer;
+    public RichTextLabel TimeScaleLabel;
 
     public override void _Ready()
     {
         Controller = GetNode<Controller>("/root/Controller");
 
-        HealthContainer = GetNode<Node2D>("Health");
-        HealthLabel = GetNode<RichTextLabel>("Health/HealthText");
+        HealthContainer = GetNode<HBoxContainer>("Status/Left/Health");
+        HealthLabel = GetNode<RichTextLabel>("Status/Left/Health/Text");
 
-        TimeScaleContainer = GetNode<Node2D>("TimeScale");
-        TimeScaleLabel = GetNode<Label>("TimeScale/TimeScaleText");
+        TimeScaleContainer = GetNode<HBoxContainer>("Status/Left/TimeScale");
+        TimeScaleLabel = GetNode<RichTextLabel>("Status/Left/TimeScale/Text");
 
-        HumanityContainer = GetNode<Node2D>("Humanity");
-        HumanityLabel = GetNode<RichTextLabel>("Humanity/HumanityText");
+        HumanityContainer = GetNode<HBoxContainer>("Status/Left/Humanity");
+        HumanityLabel = GetNode<RichTextLabel>("Status/Left/Humanity/Text");
 
-        ElapsedTimeLabel = GetNode<Label>("ElapsedTime");
+        ElapsedTimeLabel = GetNode<Label>("Debug/ElapsedTime");
     }
 
     public override void _Process(double delta)

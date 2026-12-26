@@ -13,54 +13,58 @@ grow_vertical = 2
 script = ExtResource("1_o3hd0")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=781508342]
-layout_mode = 0
-offset_right = 1152.0
-offset_bottom = 648.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 color = Color(0.26666668, 0.26666668, 0.26666668, 0.6392157)
 
 [node name="PausedLabel" type="Label" parent="." unique_id=343072781]
 layout_mode = 0
-offset_left = 384.0
-offset_top = 64.0
-offset_right = 704.0
-offset_bottom = 163.0
+offset_left = 168.0
+offset_right = 408.0
+offset_bottom = 72.0
 theme_override_font_sizes/font_size = 72
 text = "PAUSED"
 horizontal_alignment = 1
+resize_font_to_fit = true
 
 [node name="ContinueButton" type="Button" parent="." unique_id=2081578809]
 layout_mode = 0
-offset_left = 416.0
-offset_top = 192.0
-offset_right = 672.0
-offset_bottom = 256.0
+offset_left = 224.0
+offset_top = 104.0
+offset_right = 352.0
+offset_bottom = 144.0
 theme = ExtResource("2_xu32l")
 text = "Continue"
 
 [node name="SettingsButton" type="Button" parent="." unique_id=603806236]
 layout_mode = 0
-offset_left = 416.0
-offset_top = 264.0
-offset_right = 672.0
-offset_bottom = 328.0
+offset_left = 224.0
+offset_top = 152.0
+offset_right = 352.0
+offset_bottom = 192.0
 theme = ExtResource("2_xu32l")
 text = "Settings"
 
 [node name="QuitButton" type="Button" parent="." unique_id=2099330569]
 layout_mode = 0
-offset_left = 416.0
-offset_top = 336.0
-offset_right = 672.0
-offset_bottom = 400.0
+offset_left = 224.0
+offset_top = 200.0
+offset_right = 352.0
+offset_bottom = 240.0
 theme = ExtResource("2_xu32l")
 text = "Quit"
 
 [node name="VersionLabel" type="Label" parent="." unique_id=600412499]
 layout_mode = 0
-offset_left = 960.0
-offset_top = 616.0
-offset_right = 1152.0
-offset_bottom = 648.0
+offset_left = 448.0
+offset_top = 328.0
+offset_right = 640.0
+offset_bottom = 360.0
+theme_override_font_sizes/font_size = 13
 text = "Version [xxx]"
 horizontal_alignment = 2
 vertical_alignment = 1

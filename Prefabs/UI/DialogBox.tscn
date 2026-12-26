@@ -1,44 +1,31 @@
 [gd_scene format=3 uid="uid://dn26sfqwipiba"]
 
 [ext_resource type="Texture2D" uid="uid://sl5ckbhh0ec5" path="res://Media/Images/UI/diabox.png" id="1_4kulo"]
-[ext_resource type="FontFile" uid="uid://cyowc3naqavrf" path="res://Resources/Fonts/JetBrainsMono-VariableFont_wght.ttf" id="2_5243g"]
 [ext_resource type="Script" uid="uid://ke5emiixussv" path="res://Scripts/UI/DialogBox.cs" id="2_dialog"]
-[ext_resource type="FontFile" uid="uid://bp6s2qtrhef0i" path="res://Resources/Fonts/JetBrainsMono-Italic-VariableFont_wght.ttf" id="3_27yuo"]
+[ext_resource type="FontFile" uid="uid://dxtkgpbebhb1o" path="res://Resources/Fonts/PixelOperatorMono.ttf" id="3_31cp6"]
 
-[sub_resource type="Theme" id="Theme_srcr2"]
-default_font = ExtResource("2_5243g")
-default_font_size = 28
+[sub_resource type="Theme" id="Theme_3m4li"]
+default_font = ExtResource("3_31cp6")
 
-[sub_resource type="Theme" id="Theme_w2qqb"]
-default_font = ExtResource("2_5243g")
+[sub_resource type="Theme" id="Theme_cmc3l"]
+default_font = ExtResource("3_31cp6")
 
 [node name="DialogBox" type="Control" unique_id=159959868]
 layout_mode = 3
-anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 script = ExtResource("2_dialog")
-
-[node name="Message" type="RichTextLabel" parent="." unique_id=2062762344]
-z_index = 1
-layout_mode = 0
-offset_left = 88.0
-offset_top = 24.0
-offset_right = 1064.0
-offset_bottom = 168.0
-theme = SubResource("Theme_srcr2")
-theme_override_colors/default_color = Color(1, 1, 1, 1)
-theme_override_fonts/italics_font = ExtResource("3_27yuo")
-bbcode_enabled = true
-text = "[i][MESSAGE][/i]"
 
 [node name="NinePatchRect" type="NinePatchRect" parent="." unique_id=1789786034]
 texture_filter = 1
 layout_mode = 1
 anchors_preset = -1
-offset_left = 64.0
-offset_right = 320.0
-offset_bottom = 48.0
+offset_top = 128.0
+offset_right = 160.0
+offset_bottom = 186.0
 grow_horizontal = 2
 grow_vertical = 2
 scale = Vector2(4, 4)
@@ -49,17 +36,38 @@ patch_margin_top = 8
 patch_margin_right = 8
 patch_margin_bottom = 8
 
-[node name="AuthorContainer" type="ColorRect" parent="." unique_id=59186501]
+[node name="Message" type="RichTextLabel" parent="NinePatchRect" unique_id=2062762344]
+z_index = 1
 layout_mode = 0
-offset_left = 88.0
-offset_top = -24.0
-offset_right = 264.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 154.0
+offset_bottom = 52.0
+theme = SubResource("Theme_3m4li")
+theme_override_colors/default_color = Color(1, 1, 1, 1)
+bbcode_enabled = true
+text = "[i][MESSAGE][/i]"
+resize_font_to_fit = true
+minimum_font_size = 8
+maximum_font_size = 10
+
+[node name="AuthorContainer" type="ColorRect" parent="NinePatchRect" unique_id=59186501]
+layout_mode = 0
+offset_left = 10.0
+offset_top = -10.0
+offset_right = 52.0
 color = Color(0.012617188, 0.012617188, 0.012617188, 1)
 
-[node name="Author" type="RichTextLabel" parent="AuthorContainer" unique_id=1647015218]
-layout_mode = 0
-offset_right = 176.0
-offset_bottom = 24.0
-theme = SubResource("Theme_w2qqb")
-text = "[AUTHOR]"
+[node name="Author" type="RichTextLabel" parent="NinePatchRect/AuthorContainer" unique_id=1647015218]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_cmc3l")
+text = "[Author]"
+scroll_active = false
 horizontal_alignment = 1
+resize_font_to_fit = true
+minimum_font_size = 7

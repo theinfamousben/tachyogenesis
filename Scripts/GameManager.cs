@@ -12,7 +12,6 @@ namespace Tachyogenesis.Scripts;
 public sealed partial class GameManager : Node
 {
     [Signal] public delegate void InteractKeyPressedEventHandler();
-    [Signal] public delegate void PreSaveMethodEventHandler();
     private PlayerState _playerState;
     public KeyHint.Input InputMethod { get; private set; }
     public string SaveSlot { get; private set; }
@@ -68,7 +67,7 @@ public sealed partial class GameManager : Node
         var controller = GetNodeOrNull<Controller>("/root/Controller");
         if (controller is null)
         {
-            ErrorHelper.Throw(Errors.SLControllerNodeNotSet);
+            ErrorHelper.Throw(ErrorEnums.SLControllerNodeNotSet);
             return;
         }
 
@@ -105,14 +104,14 @@ public sealed partial class GameManager : Node
 
         if (!DirAccess.DirExistsAbsolute(ProjectSettings.GlobalizePath($"{Constants.SAVE_DIR}")))
         {
-            ErrorHelper.Warn(Errors.SLSaveDirectoryNotFound, customMessage: $"Creating at \"{Constants.SAVE_DIR}\"...");
+            ErrorHelper.Warn(ErrorEnums.SLSaveDirectoryNotFound, customMessage: $"Creating at \"{Constants.SAVE_DIR}\"...");
             DirAccess.MakeDirAbsolute(ProjectSettings.GlobalizePath($"{Constants.SAVE_DIR}"));
         }
 
         using var saveFile = FileAccess.Open(savePath, FileAccess.ModeFlags.Write);
         if (saveFile is null)
         {
-            ErrorHelper.Throw(Errors.SLSaveFileIsNull, customMessage: $"Save File Path: {savePath}\nAbsolute Path: {ProjectSettings.GlobalizePath(savePath)}\nError: {FileAccess.GetOpenError()}");
+            ErrorHelper.Throw(ErrorEnums.SLSaveFileIsNull, customMessage: $"Save File Path: {savePath}\nAbsolute Path: {ProjectSettings.GlobalizePath(savePath)}\nError: {FileAccess.GetOpenError()}");
             return;
         }
 
@@ -126,18 +125,27 @@ public sealed partial class GameManager : Node
 
         saveName = saveName.TrimSuffix(".sav");
         string savePath = $"{Constants.SAVE_DIR}/{saveName}.json";
-        if (!FileAccess.FileExists(savePath)) return;
+        if (!FileAccess.FileExists(savePath))
+        {
+            ErrorHelper.Throw(ErrorEnums.SLSaveFileNotFound, Name, $"Save file path: {ProjectSettings.GlobalizePath(savePath)}");
+            return;
+        }
 
         using var saveFile = FileAccess.Open(savePath, FileAccess.ModeFlags.Read);
         if (saveFile is null) return;
 
         var saveData = (Dictionary)(Variant)saveFile.GetAsText();
-        if (!saveData.TryGetValue("game", out var value)) return; // TODO: ADD ERROR
+        if (!saveData.TryGetValue("game", out var value))
+        {
+            ErrorHelper.Throw(ErrorEnums.SLNoGameSectionInSaveFile, Name);
+            return;
+        }
+
         var game = (Dictionary)value;
 
         if ((int)game["saveFileSchema"] != saveFileSchema)
         {
-            ErrorHelper.Warn(Errors.SLSaveFileVersionMismatch);
+            ErrorHelper.Warn(ErrorEnums.SLSaveFileVersionMismatch, Name);
         }
 
         string[] mapParts = ((string)game["map"]).Split("_");
@@ -145,7 +153,8 @@ public sealed partial class GameManager : Node
 
         var controller = GetNodeOrNull<Controller>("/root/Controller");
 
-        if (Constants.SPAWNPOINT_LOCATIONS.TryGetValue((string)game["spawnpointId"], out var loc))
+        // this is so ugly
+        if (Constants.SPAWNPOINT_LOCATIONS.TryGetValue($"{mapParts[0]}_{mapParts[1]}_{game["spawnpointId"]}", out var loc))
             controller.Player.Position = loc;
 
         foreach (var node in controller.GetNodesInGroup<ISaveLoadCandidate>("SaveLoadCandidate"))

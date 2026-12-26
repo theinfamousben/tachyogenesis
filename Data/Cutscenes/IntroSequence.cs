@@ -13,7 +13,7 @@ public class IntroSequence : Cutscene
     {
         if (host is not Intro intro)
         {
-            ErrorHelper.Throw(Errors.CInvalidCutsceneHost, customMessage: $"Requires {typeof(Intro)} host (has {GetType()})");
+            ErrorHelper.Throw(ErrorEnums.CInvalidCutsceneHost, host.Name, $"Requires {typeof(Intro)} host (has {GetType()})");
             return;
         }
 

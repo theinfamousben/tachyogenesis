@@ -5,14 +5,15 @@ using Tachyogenesis.Types;
 
 namespace Tachyogenesis.Scripts.Entity;
 
-/// #### NOTICE FOR SETTING UP NEW ENTITIES ####
-/// 
-/// Scene tree layout
-/// --> copy exactly or call GetNode() for each changed element or the script doesn't work ;-;
-/// 
-/// Entity Node
-/// |- [AnimatedSprite2D] Sprite
-/// \ All other nodes you might desire
+// #### NOTICE FOR SETTING UP NEW ENTITIES ####
+// 
+// Scene tree layout
+// --> copy exactly or call GetNode() for each changed element or the script doesn't work ;-;
+// 
+// Entity Node
+// |- [AnimatedSprite2D] Sprite
+// \ All other nodes you might desire
+
 /// <summary>
 ///     The head class for all entities.
 /// </summary>
@@ -123,7 +124,7 @@ public partial class Entity : CharacterBody2D,
         }
         catch (NullReferenceException)
         {
-            ErrorHelper.ThrowOnce(Errors.OutlineMaterialNotSet, ToString());
+            ErrorHelper.ThrowOnce(ErrorEnums.OutlineMaterialNotSet, ToString());
         }
     }
 }

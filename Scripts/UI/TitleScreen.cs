@@ -25,6 +25,8 @@ public partial class TitleScreen : Control
         _gameManager.MusicManager.RequestPlay("res://Media/Song/Tachyon.mp3");
     }
 
+
+    // ----- BUTTON CLICKS ---
     private void _OnContinueGame()
     {
         _continueButton.Text = "under construction";

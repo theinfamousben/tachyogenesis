@@ -11,24 +11,21 @@ using Tachyogenesis.Types;
 
 namespace Tachyogenesis.Scripts;
 
+/// <summary>
+///     The player class.
+/// </summary>
 public partial class Player : CharacterBody2D,
     IPerishable,
     ISaveLoadCandidate
 {
-    [Signal] public delegate void HealedEventHandler();
-    /*
-     * ######
-     * FIELDS
-     * ######
-     */
 
     // ----- SIGNALS -----
+    [Signal] public delegate void HealedEventHandler();
     [Signal] public delegate void HealthChangedEventHandler(float health);
     [Signal] public delegate void PlayerDiedEventHandler();
     [Signal] public delegate void TookDamageEventHandler();
     public const float HUMANITY_LOSS_CONSTANT = 1f;
     private const float TimeScaleSnapZone = 0.2f;
-    // you'd think this is easy
 
     // ----- MISC -----
     public Inventory Inventory = new();
@@ -38,6 +35,8 @@ public partial class Player : CharacterBody2D,
     private bool _canWallJump;
     private Controller _controller;
     private Vector2 _direction = new(1, 0);
+
+    // ----- HEALTH -----
     private float _health;
     private float _heldTimeScaleOrigin;
     private float _heldTimeScaleTarget;
@@ -52,28 +51,15 @@ public partial class Player : CharacterBody2D,
     // ----- NODES -----
     private AnimatedSprite2D _sprite;
     private float _timeScaleTarget = 1f;
-
-    // ----- MOVEMENT -----
-    public float Speed { get; private set; } = 300.0f;
-    public float JumpVelocity { get; private set; } = -400.0f;
-    // private Vector2 _origin;
-    // private CoordHist _coordHist;
-    public bool MovementBlocked { get; set; } = false;
-
-    // ----- HEALTH -----
-    public bool IsDead { get; private set; }
-    public bool Invincible { get; set; }
     public float Health
     {
         get => _health;
         set => _health = Math.Clamp(value, 0, MaxHealth);
     }
     public float MaxHealth { get; } = 100f;
+    public bool IsDead { get; private set; }
+    public bool Invincible { get; set; }
     public float RegenThreshold { get; } = 10;
-
-    // ----- COMBAT -----
-    public float BaseAttack { get; private set; } = 25;
-    public float Pierce { get; private set; } = 1;
     public float Humanity
     {
         get => _humanity;
@@ -84,6 +70,15 @@ public partial class Player : CharacterBody2D,
 
     // ----- TIME MANIPULATION ----
     public bool CanManipulateTime { get; set; } = true;
+
+    // ----- MOVEMENT -----
+    public float Speed { get; private set; } = 300.0f;
+    public float JumpVelocity { get; private set; } = -400.0f;
+    public bool MovementBlocked { get; set; } = false;
+
+    // ----- COMBAT -----
+    public float BaseAttack { get; private set; } = 25;
+    public float Pierce { get; private set; } = 1;
     public Vector2 SpawnPoint { get; set; }
 
 
@@ -94,6 +89,16 @@ public partial class Player : CharacterBody2D,
         EmitSignalPlayerDied();
     }
     public string SaveLoadId { get; set; } = "player";
+
+    public void SetData(Dictionary data)
+    {
+        if (data.TryGetValue("health", out var health))
+            Health = (float)health;
+        if (data.TryGetValue("humanity", out var humanity))
+            Humanity = (float)humanity;
+        if (data.TryGetValue("inventory", out var inventory))
+            Inventory.LoadDict((Dictionary)inventory);
+    }
 
     public void UpdateSaveDataList(ref Dictionary data)
     {
@@ -109,16 +114,6 @@ public partial class Player : CharacterBody2D,
                 "inventory", Inventory.ToDict()
             }
         });
-    }
-
-    public void SetData(Dictionary data)
-    {
-        if (data.TryGetValue("health", out var health))
-            Health = (float)health;
-        if (data.TryGetValue("humanity", out var humanity))
-            Humanity = (float)humanity;
-        if (data.TryGetValue("inventory", out var inventory))
-            Inventory.LoadDict((Dictionary)inventory);
     }
 
     /*
@@ -298,7 +293,7 @@ public partial class Player : CharacterBody2D,
         }
         catch (KeyNotFoundException)
         {
-            ErrorHelper.WarnOnceInScene(Errors.CameraClampsNotSet, ToString());
+            ErrorHelper.WarnOnceInScene(ErrorEnums.CameraClampsNotSet, Name);
             clamps = new CoordinateRange();
         }
 
@@ -311,15 +306,12 @@ public partial class Player : CharacterBody2D,
 
     private void AttemptInteract()
     {
-        // find a better way to handle this
         if (_controller.InCutscene) return;
         var targets = GetInteractablesWithinReach();
 
         if (targets.Count < 1) return;
         var closest = GetClosestTarget(targets);
 
-        // ReSharper disable once PossibleNullReferenceException
-        // closest will never be null
         closest.Interact();
     }
 
@@ -328,10 +320,10 @@ public partial class Player : CharacterBody2D,
         Entity.Entity closest = null;
         foreach (var node in targets)
         {
-            if (node is not Entity.Entity { Interactable: true } e) continue;
+            if (node is not { Interactable: true }) continue;
             if (closest == null || node.Position.DistanceTo(Position) < closest.Position.DistanceTo(Position))
             {
-                closest = e;
+                closest = node;
             }
         }
 
@@ -354,7 +346,6 @@ public partial class Player : CharacterBody2D,
         return targetsWithinReach;
     }
 
-    // holy yap
     private bool IsWithinReach(Node2D target) => Mathf.Abs(target.Position.X - Position.X) <= _reach.X &&
                                                  (target.Position.X - Position.X) * _direction.X >= 0;
 

@@ -14,7 +14,7 @@ public class Facility1HumanitySequence : Cutscene
     {
         if (host is not Controller controller)
         {
-            ErrorHelper.Throw(Errors.CInvalidCutsceneHost, ToString(), $"Type Required: {nameof(Controller)}, given: {nameof(host.GetType)}");
+            ErrorHelper.Throw(ErrorEnums.CInvalidCutsceneHost, host.Name, $"Type Required: {nameof(Controller)}, given: {nameof(host.GetType)}");
             return;
         }
 

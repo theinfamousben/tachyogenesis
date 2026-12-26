@@ -100,7 +100,7 @@ public partial class Controller : Node2D
         }
         catch (KeyNotFoundException)
         {
-            ErrorHelper.WarnOnceInScene(Errors.OnLoadMethodNotDeclared, ToString(), $"Map: {CurrentMap}");
+            ErrorHelper.WarnOnceInScene(ErrorEnums.OnLoadMethodNotDeclared, ToString(), $"Map: {CurrentMap}");
         }
     }
 

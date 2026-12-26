@@ -18,9 +18,9 @@ public partial class DialogBox : Control
 
     public override void _Ready()
     {
-        _dialogText = GetNode<RichTextLabel>("Message");
-        _authorText = GetNode<RichTextLabel>("AuthorContainer/Author");
-        _authorContainer = GetNode<ColorRect>("AuthorContainer");
+        _dialogText = GetNode<RichTextLabel>("NinePatchRect/Message");
+        _authorText = GetNode<RichTextLabel>("NinePatchRect/AuthorContainer/Author");
+        _authorContainer = GetNode<ColorRect>("NinePatchRect/AuthorContainer");
         _gameManager = GetNode<GameManager>("/root/GameManager");
 
         Hide();

@@ -21,8 +21,8 @@ visible = false
 
 [node name="DialogBox" parent="CanvasLayer" unique_id=159959868 instance=ExtResource("3_1a7sq")]
 z_index = 1
-offset_top = 408.0
-offset_bottom = 448.0
+offset_right = -640.0
+offset_bottom = -360.0
 
 [node name="PauseMenu" parent="CanvasLayer" unique_id=237435265 instance=ExtResource("4_0e6j7")]
 

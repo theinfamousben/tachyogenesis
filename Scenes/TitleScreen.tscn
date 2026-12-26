@@ -25,13 +25,14 @@ script = ExtResource("1_uebgo")
 
 [node name="Label" type="Label" parent="." unique_id=841988747]
 layout_mode = 0
-offset_right = 1152.0
-offset_bottom = 205.0
+offset_right = 640.0
+offset_bottom = 104.0
 theme = SubResource("Theme_54pb7")
 theme_override_fonts/font = SubResource("FontVariation_fdy7n")
 theme_override_font_sizes/font_size = 136
 text = "Tachyogenesis"
 horizontal_alignment = 1
+resize_font_to_fit = true
 
 [node name="ContinueGameButton" type="Button" parent="." unique_id=717931601]
 visible = false
@@ -45,37 +46,37 @@ text = "Continue Game"
 
 [node name="NewGameButton" type="Button" parent="." unique_id=433279710]
 layout_mode = 0
-offset_left = 64.0
-offset_top = 328.0
-offset_right = 320.0
-offset_bottom = 392.0
+offset_left = 120.0
+offset_top = 96.0
+offset_right = 264.0
+offset_bottom = 136.0
 theme = ExtResource("4_7whhf")
 text = "Main Demo"
 
 [node name="LoadGameButton" type="Button" parent="." unique_id=768798669]
 layout_mode = 0
-offset_left = 64.0
-offset_top = 400.0
-offset_right = 320.0
-offset_bottom = 464.0
+offset_left = 120.0
+offset_top = 144.0
+offset_right = 264.0
+offset_bottom = 184.0
 theme = ExtResource("4_7whhf")
 text = "Movement Demo"
 
 [node name="SettingsButton" type="Button" parent="." unique_id=184950445]
 layout_mode = 0
-offset_left = 64.0
-offset_top = 472.0
-offset_right = 320.0
-offset_bottom = 536.0
+offset_left = 120.0
+offset_top = 192.0
+offset_right = 264.0
+offset_bottom = 232.0
 theme = ExtResource("4_7whhf")
 text = "Settings"
 
 [node name="QuitButton" type="Button" parent="." unique_id=560867066]
 layout_mode = 0
-offset_left = 64.0
-offset_top = 544.0
-offset_right = 320.0
-offset_bottom = 608.0
+offset_left = 120.0
+offset_top = 240.0
+offset_right = 264.0
+offset_bottom = 280.0
 theme = ExtResource("4_7whhf")
 text = "Quit"
 
