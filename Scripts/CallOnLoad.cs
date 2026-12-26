@@ -71,5 +71,7 @@ file class Levels
     internal void Facility2()
     {
         FacilityHandleDirectStart();
+
+        _ = new Facility2TestCutscene().Play(host);
     }
 }

@@ -20,7 +20,6 @@ visible = false
 [node name="Hud" parent="CanvasLayer" unique_id=1271269019 instance=ExtResource("2_odv7h")]
 
 [node name="DialogBox" parent="CanvasLayer" unique_id=159959868 instance=ExtResource("3_1a7sq")]
-z_index = 1
 offset_right = -640.0
 offset_bottom = -360.0
 

@@ -3,11 +3,41 @@
 [ext_resource type="Texture2D" uid="uid://sl5ckbhh0ec5" path="res://Media/Images/UI/diabox.png" id="1_4kulo"]
 [ext_resource type="Script" uid="uid://ke5emiixussv" path="res://Scripts/UI/DialogBox.cs" id="2_dialog"]
 [ext_resource type="FontFile" uid="uid://dxtkgpbebhb1o" path="res://Resources/Fonts/PixelOperatorMono.ttf" id="3_31cp6"]
+[ext_resource type="Texture2D" uid="uid://cjfv80kdfoa74" path="res://Media/Images/UI/keyhint_pc.png" id="4_27yuo"]
+[ext_resource type="PackedScene" uid="uid://q3guv37ellnm" path="res://Prefabs/UI/DialogChoice.tscn" id="4_31cp6"]
 
 [sub_resource type="Theme" id="Theme_3m4li"]
 default_font = ExtResource("3_31cp6")
 
 [sub_resource type="Theme" id="Theme_cmc3l"]
+default_font = ExtResource("3_31cp6")
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_31cp6"]
+atlas = ExtResource("4_27yuo")
+region = Rect2(128, 128, 32, 32)
+
+[sub_resource type="Theme" id="Theme_31cp6"]
+default_font = ExtResource("3_31cp6")
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o6g3y"]
+atlas = ExtResource("4_27yuo")
+region = Rect2(128, 128, 32, 32)
+
+[sub_resource type="Theme" id="Theme_54nx3"]
+default_font = ExtResource("3_31cp6")
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uoex2"]
+atlas = ExtResource("4_27yuo")
+region = Rect2(128, 128, 32, 32)
+
+[sub_resource type="Theme" id="Theme_caj01"]
+default_font = ExtResource("3_31cp6")
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gytqr"]
+atlas = ExtResource("4_27yuo")
+region = Rect2(128, 128, 32, 32)
+
+[sub_resource type="Theme" id="Theme_78pa0"]
 default_font = ExtResource("3_31cp6")
 
 [node name="DialogBox" type="Control" unique_id=159959868]
@@ -19,46 +49,32 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("2_dialog")
 
-[node name="NinePatchRect" type="NinePatchRect" parent="." unique_id=1789786034]
-texture_filter = 1
-layout_mode = 1
-anchors_preset = -1
-offset_top = 128.0
-offset_right = 160.0
-offset_bottom = 186.0
-grow_horizontal = 2
-grow_vertical = 2
-scale = Vector2(4, 4)
-texture = ExtResource("1_4kulo")
-region_rect = Rect2(0, 0, 64, 32)
-patch_margin_left = 8
-patch_margin_top = 8
-patch_margin_right = 8
-patch_margin_bottom = 8
-
-[node name="Message" type="RichTextLabel" parent="NinePatchRect" unique_id=2062762344]
+[node name="Message" type="RichTextLabel" parent="." unique_id=2062762344]
+visible = false
 z_index = 1
 layout_mode = 0
-offset_left = 6.0
-offset_top = 6.0
-offset_right = 154.0
-offset_bottom = 52.0
+offset_left = 24.0
+offset_top = 200.0
+offset_right = 616.0
+offset_bottom = 328.0
 theme = SubResource("Theme_3m4li")
 theme_override_colors/default_color = Color(1, 1, 1, 1)
 bbcode_enabled = true
-text = "[i][MESSAGE][/i]"
+text = "[i][MESSAGE][/i] "
 resize_font_to_fit = true
-minimum_font_size = 8
-maximum_font_size = 10
+minimum_font_size = 20
+maximum_font_size = 30
 
-[node name="AuthorContainer" type="ColorRect" parent="NinePatchRect" unique_id=59186501]
+[node name="AuthorContainer" type="ColorRect" parent="." unique_id=59186501]
+visible = false
 layout_mode = 0
-offset_left = 10.0
-offset_top = -10.0
-offset_right = 52.0
+offset_left = 40.0
+offset_top = 136.0
+offset_right = 160.0
+offset_bottom = 176.0
 color = Color(0.012617188, 0.012617188, 0.012617188, 1)
 
-[node name="Author" type="RichTextLabel" parent="NinePatchRect/AuthorContainer" unique_id=1647015218]
+[node name="Author" type="RichTextLabel" parent="AuthorContainer" unique_id=1647015218]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -69,5 +85,82 @@ theme = SubResource("Theme_cmc3l")
 text = "[Author]"
 scroll_active = false
 horizontal_alignment = 1
+vertical_alignment = 1
 resize_font_to_fit = true
 minimum_font_size = 7
+
+[node name="NinePatchRect" type="NinePatchRect" parent="." unique_id=1789786034]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = -1
+offset_top = 176.0
+offset_right = 160.0
+offset_bottom = 220.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(4, 4)
+texture = ExtResource("1_4kulo")
+region_rect = Rect2(0, 0, 64, 32)
+patch_margin_left = 8
+patch_margin_top = 8
+patch_margin_right = 8
+patch_margin_bottom = 8
+
+[node name="Choices" type="VBoxContainer" parent="." unique_id=1011073658]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 200.0
+offset_right = 616.0
+offset_bottom = 328.0
+
+[node name="Choice1" parent="Choices" unique_id=697592145 instance=ExtResource("4_31cp6")]
+layout_mode = 2
+
+[node name="Image" parent="Choices/Choice1" index="0" unique_id=1180805497]
+visible = false
+texture = SubResource("AtlasTexture_31cp6")
+
+[node name="Text" parent="Choices/Choice1" index="1" unique_id=542486596]
+theme = SubResource("Theme_31cp6")
+bbcode_enabled = true
+
+[node name="Choice2" parent="Choices" unique_id=364016996 instance=ExtResource("4_31cp6")]
+layout_mode = 2
+
+[node name="Image" parent="Choices/Choice2" index="0" unique_id=1180805497]
+visible = false
+texture = SubResource("AtlasTexture_o6g3y")
+
+[node name="Text" parent="Choices/Choice2" index="1" unique_id=542486596]
+theme = SubResource("Theme_54nx3")
+bbcode_enabled = true
+text = "Choice 2"
+
+[node name="Choice3" parent="Choices" unique_id=1006592538 instance=ExtResource("4_31cp6")]
+layout_mode = 2
+
+[node name="Image" parent="Choices/Choice3" index="0" unique_id=1180805497]
+visible = false
+texture = SubResource("AtlasTexture_uoex2")
+
+[node name="Text" parent="Choices/Choice3" index="1" unique_id=542486596]
+theme = SubResource("Theme_caj01")
+bbcode_enabled = true
+text = "Choice 3"
+
+[node name="Choice4" parent="Choices" unique_id=1694032323 instance=ExtResource("4_31cp6")]
+layout_mode = 2
+
+[node name="Image" parent="Choices/Choice4" index="0" unique_id=1180805497]
+visible = false
+texture = SubResource("AtlasTexture_gytqr")
+
+[node name="Text" parent="Choices/Choice4" index="1" unique_id=542486596]
+theme = SubResource("Theme_78pa0")
+bbcode_enabled = true
+text = "Choice 4"
+
+[editable path="Choices/Choice1"]
+[editable path="Choices/Choice2"]
+[editable path="Choices/Choice3"]
+[editable path="Choices/Choice4"]

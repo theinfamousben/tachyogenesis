@@ -27,5 +27,5 @@ public static class Constants
         }
     };
     public static readonly Vector2 DEFAULT_CAMERA_ZOOM = new(2.0f, 2.0f);
-    public static readonly string SAVE_DIR = OS.HasFeature("editor") ? "res://custom_user" : "user://saves";
+    public static readonly string SAVE_DIR = OS.HasFeature("editor") ? "res://custom_user/saves" : "user://saves";
 }

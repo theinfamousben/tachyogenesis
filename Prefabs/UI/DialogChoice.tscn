@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://q3guv37ellnm"]
+
+[ext_resource type="Texture2D" uid="uid://cjfv80kdfoa74" path="res://Media/Images/UI/keyhint_pc.png" id="1_blwkd"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5243g"]
+atlas = ExtResource("1_blwkd")
+region = Rect2(96, 128, 32, 32)
+
+[node name="Choice1" type="HBoxContainer" unique_id=697592145]
+size_flags_vertical = 3
+
+[node name="Image" type="TextureRect" parent="." unique_id=1180805497]
+texture_filter = 1
+layout_mode = 2
+texture = SubResource("AtlasTexture_5243g")
+expand_mode = 3
+
+[node name="Text" type="RichTextLabel" parent="." unique_id=542486596]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Choice 1"
+vertical_alignment = 1
+resize_font_to_fit = true
+maximum_font_size = 34

@@ -12,6 +12,7 @@ namespace Tachyogenesis.Scripts;
 public sealed partial class GameManager : Node
 {
     [Signal] public delegate void InteractKeyPressedEventHandler();
+    public Dictionary Stats;
     private PlayerState _playerState;
     public KeyHint.Input InputMethod { get; private set; }
     public string SaveSlot { get; private set; }
@@ -33,6 +34,23 @@ public sealed partial class GameManager : Node
     }
 
     public async Task WaitForAction(string action) => await WaitForAction([action]);
+
+    public async Task<string> WaitAndReportAction(string[] actions = null)
+    {
+        actions ??= ["interact"];
+        while (true)
+        {
+            foreach (string action in actions)
+            {
+                if (Input.IsActionJustPressed(action))
+                {
+                    return action;
+                }
+            }
+
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+    }
 
     public async Task WaitForSeconds(float seconds)
         => await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
@@ -94,6 +112,9 @@ public sealed partial class GameManager : Node
                         "spawnpointId", spawnpointId
                     }
                 }
+            },
+            {
+                "stats", Stats
             }
         };
 
@@ -163,6 +184,19 @@ public sealed partial class GameManager : Node
             {
                 node.SetData((Dictionary)saveData[node.SaveLoadId]);
             }
+        }
+    }
+
+    public void SetStat(string key, Variant value) => Stats[key] = value;
+    public void IncrementStat(string key)
+    {
+        if (Stats.ContainsKey(key))
+        {
+            SetStat(key, (float)Stats[key] + 1);
+        }
+        else
+        {
+            SetStat(key, 1);
         }
     }
 
