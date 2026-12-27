@@ -23,17 +23,17 @@ public class Facility2TestCutscene : Cutscene
 
         dialog.Show();
         response = await dialog.Say(["one option"]);
-        GD.Print(response);
-        await gameManger.WaitForSeconds(1);
+        await dialog.Typewriter($"You chose response {response}!");
+        await gameManger.WaitForAction();
         response = await dialog.Say(["one option", "two options"]);
-        GD.Print(response);
-        await gameManger.WaitForSeconds(1);
+        await dialog.Typewriter($"You chose response {response}!");
+        await gameManger.WaitForAction();
         response = await dialog.Say(["one option", "two options", "three options"]);
-        GD.Print(response);
-        await gameManger.WaitForSeconds(1);
+        await dialog.Typewriter($"You chose response {response}!");
+        await gameManger.WaitForAction();
         response = await dialog.Say(["one option", "two options", "three options", "four options"]);
-        GD.Print(response);
-        await gameManger.WaitForSeconds(1);
+        await dialog.Typewriter($"You chose response {response}!");
+        await gameManger.WaitForAction();
 
         dialog.Hide();
 

@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://dn26sfqwipiba" path="res://Prefabs/UI/DialogBox.tscn" id="4_wk8rj"]
 [ext_resource type="PackedScene" uid="uid://ds232qnxdg8c6" path="res://Prefabs/UI/PauseMenu.tscn" id="6_0dyyu"]
 [ext_resource type="TileSet" uid="uid://c5swho1rno0eq" path="res://Resources/Tilesets/facility.tres" id="6_pg71g"]
+[ext_resource type="PackedScene" uid="uid://cgouwy3i0unba" path="res://Prefabs/Camera.tscn" id="6_vqjcn"]
 
 [node name="Controller" type="Node2D" unique_id=134743082]
 script = ExtResource("1_d8xt5")
@@ -30,12 +31,10 @@ tile_set = ExtResource("6_pg71g")
 
 [node name="InteractableObjects" type="Node2D" parent="." unique_id=1457602680]
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=1921461365]
-scale = Vector2(0.25, 0.25)
-zoom = Vector2(2, 2)
-
 [node name="StaticObjects" type="Node2D" parent="." unique_id=1301682673]
 
 [node name="NPCs" type="Node2D" parent="." unique_id=1024242286]
+
+[node name="Camera" parent="." unique_id=717743865 instance=ExtResource("6_vqjcn")]
 
 [node name="Player" parent="." unique_id=1465626810 instance=ExtResource("2_d8xt5")]

@@ -72,6 +72,6 @@ file class Levels
     {
         FacilityHandleDirectStart();
 
-        _ = new Facility2TestCutscene().Play(host);
+        // _ = new Facility2TestCutscene().Play(host);
     }
 }

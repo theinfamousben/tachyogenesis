@@ -14,7 +14,7 @@
 
 ### From the Releases
 
-1. Check out the [Latest Release](https://github.com/theinfamousben/tachyogenesis/releases/tag/p0.1.5)
+1. Check out the [Latest Release](https://github.com/theinfamousben/tachyogenesis/releases/tag/p0.1.6)
 2. Download the .zip file for your operating system.
 3. Extract the files into another folder.
 4. Run the executable (`.exe` for windows, `.sh` for linux)
@@ -29,6 +29,6 @@
 ```bash 
 git clone https://github.com/theinfamousben/tachyogenesis.git
 ```
-2. Open the Project in Godot 4.7 Mono
+2. Open the Project in Godot 4.8 Mono
 3. Click Export
 4. Export to your desired Operating System (you may need to add the export preset first.)

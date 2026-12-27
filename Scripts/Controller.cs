@@ -46,7 +46,7 @@ public partial class Controller : Node2D
         set => TimeScale = value;
     }
     public string CurrentMap { get; private set; }
-    public bool IsGameMap => GetSceneFilePath().Contains("Map");
+    public bool IsMapLevel => GetSceneFilePath().Contains("Map");
     public CallOnLoad CallOnLoad { get; }
 
     // ----- GAME BOOLS -----
@@ -62,7 +62,7 @@ public partial class Controller : Node2D
 
         // SET UP NODES
         PauseMenu = GetNode<PauseMenu>("CanvasLayer/PauseMenu");
-        Camera = GetNode<Camera2D>("Camera2D");
+        Camera = GetNode<Camera2D>("Camera");
         Dialog = GetNode<DialogBox>("CanvasLayer/DialogBox");
         Hud = GetNode<Hud>("CanvasLayer/Hud");
         Player = GetNode<Player>("Player");
@@ -70,10 +70,6 @@ public partial class Controller : Node2D
         CanvasLayer = GetNode<CanvasLayer>("CanvasLayer");
         MusicManager = GameManager.MusicManager;
 
-        // ADD SIGNALS
-        Player.HealthChanged += _ => Hud.UpdateHealth(Player.Health);
-
-        Player.Health = Player.MaxHealth;
         PlayerState playerState = GameManager.GetPlayerState();
         if (playerState is not null) LoadPlayerState(playerState);
         if (!string.IsNullOrEmpty(GameManager.SpawnpointId))
@@ -86,6 +82,16 @@ public partial class Controller : Node2D
             }
         }
 
+        try
+        {
+            MusicManager.RequestPlay(MusicManager.LevelSong[CurrentMap]);
+        }
+        catch (KeyNotFoundException)
+        {
+            ErrorHelper.WarnOnceInScene(ErrorEnums.NoSongForLevel);
+        } 
+        
+        
         // Show CanvasLayer, in case it was hidden in the editor
         CanvasLayer.Show();
         Dialog.Hide();

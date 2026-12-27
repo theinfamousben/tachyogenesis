@@ -15,6 +15,7 @@
 [ext_resource type="Script" uid="uid://dkcxsnyuv7upe" path="res://Scripts/Map/Facility/1/BlockadeA.cs" id="10_pe0kh"]
 [ext_resource type="Script" uid="uid://ddottve3jxyrb" path="res://Scripts/Map/Facility/1/BlockadeB.cs" id="11_oldmy"]
 [ext_resource type="Script" uid="uid://djbom74f2o2cy" path="res://Scripts/Map/Facility/1/Parkour.cs" id="14_860ae"]
+[ext_resource type="PackedScene" uid="uid://cgouwy3i0unba" path="res://Prefabs/Camera.tscn" id="15_hr6xh"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_p4ve3"]
 size = Vector2(32, 64)
@@ -187,12 +188,10 @@ Hold L or Right stick down to slow down time
 is  clamped so dw if it doesn't go past -1"
 autowrap_mode = 2
 
+[node name="Camera" parent="." unique_id=717743865 instance=ExtResource("15_hr6xh")]
+
 [node name="Player" parent="." unique_id=1465626810 instance=ExtResource("2_lwwhi")]
 position = Vector2(0, 16)
-
-[node name="Camera2D" type="Camera2D" parent="." unique_id=1921461365]
-scale = Vector2(0.25, 0.25)
-zoom = Vector2(2, 2)
 
 [editable path="Triggers/BlockadeBTrigger"]
 [editable path="Triggers/ParkourTrigger"]

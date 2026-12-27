@@ -33,17 +33,18 @@ public partial class PauseMenu : Control
         {
             GetTree().Quit();
         }
-        else
-#pragma warning disable CS0162 // Unreachable code detected
-        {
-            Modal.Create(
-                this,
-                "Confirm Quit",
-                "Are you sure you want to quit?",
-                (() => GetTree().Quit(), "Yes"),
-                (static () => { }, "No"));
-        }
-#pragma warning restore CS0162 // Unreachable code detected
+
+        // Unreachable code detected
+        Modal.Create(
+            this,
+            "Confirm Quit",
+            "Are you sure you want to quit?",
+            (() => GetTree().Quit(), "To Desktop"),
+            (() =>
+            {
+                GetTree().ChangeSceneToFile("res://Scenes/TitleScreen.tscn");
+            }, "To Main Menu"),
+            (static () => { }, "No"));
     }
 
     private void OnSettingsButton()

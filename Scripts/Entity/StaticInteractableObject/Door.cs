@@ -1,28 +1,22 @@
 using System.Collections.Generic;
 using Godot;
+using Tachyogenesis.Scripts.Interfaces;
 
 namespace Tachyogenesis.Scripts.Entity.StaticInteractableObject;
 
 /// <summary>
 ///     A door. :3
 /// </summary>
-public partial class Door : StaticInteractableObject
+public partial class Door : StaticInteractableObject,
+    ICollisionOverridable
 {
 
     private readonly Dictionary<(DoorSkin skin, DoorType type, bool open), int> _spriteFrameFromDoor = new()
     {
-        {
-            (DoorSkin.Facility, DoorType.Default, false), 0
-        },
-        {
-            (DoorSkin.Facility, DoorType.Default, true), 1
-        },
-        {
-            (DoorSkin.Facility, DoorType.Inset, false), 2
-        },
-        {
-            (DoorSkin.Facility, DoorType.Inset, true), 3
-        }
+        { (DoorSkin.Facility, DoorType.Default, false), 0 },
+        { (DoorSkin.Facility, DoorType.Default, true), 1 },
+        { (DoorSkin.Facility, DoorType.Inset, false), 2 },
+        { (DoorSkin.Facility, DoorType.Inset, true), 3 }
     };
 
     // --- Nodes ---
@@ -35,6 +29,7 @@ public partial class Door : StaticInteractableObject
     [Export] public DoorSkin DoorSkin { get; set; } = DoorSkin.Facility;
 
     protected DoorType DoorType { get; init; } = DoorType.Default;
+    public bool CollisionDisableOverride { get; set; }
 
     public override void _Ready()
     {
@@ -81,7 +76,19 @@ public partial class Door : StaticInteractableObject
 
     public void SetCollision(bool enabled)
     {
-        if (DoorType == DoorType.Default) _collisionShape.Disabled = !enabled;
+        if (DoorType == DoorType.Default) _collisionShape.Disabled = !CollisionDisableOverride && !enabled;
+    }
+
+    public void EnableCollision()
+    {
+        CollisionDisableOverride = false;
+        _collisionShape.Disabled = IsOpen;
+    }
+
+    public void DisableCollision()
+    {
+        CollisionDisableOverride = true;
+        _collisionShape.Disabled = true;
     }
 }
 

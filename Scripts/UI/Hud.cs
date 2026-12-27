@@ -45,6 +45,7 @@ public partial class Hud : Control
         TimeScaleLabel.Text = FormatTimeScale(Controller.TimeScale);
         ElapsedTimeLabel.Text = FormatElapsedTime(Controller.Elapsed);
         HumanityLabel.Text = FormatHumanity(Controller.Player.Humanity);
+        HealthLabel.Text = FormatHealth(Controller.Player.Health);
     }
 
     public void Init(float playerHealth)

@@ -13,6 +13,7 @@
 [ext_resource type="Script" uid="uid://68r5qfpvv1q" path="res://Scripts/Map/Facility/0/ToF1Door.cs" id="10_diw86"]
 [ext_resource type="Texture2D" uid="uid://cmwab75dmfnuq" path="res://Media/Images/Unsorted/pod.png" id="11_x1881"]
 [ext_resource type="PackedScene" uid="uid://bsp52rogj2mjx" path="res://Prefabs/Player.tscn" id="12_dwg8n"]
+[ext_resource type="PackedScene" uid="uid://cgouwy3i0unba" path="res://Prefabs/Camera.tscn" id="13_bx31d"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bx31d"]
 size = Vector2(64, 160)
@@ -234,9 +235,7 @@ sprite_frames = SubResource("SpriteFrames_ega07")
 
 [node name="NPCs" type="Node2D" parent="." unique_id=1024242286]
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=1921461365]
-scale = Vector2(0.25, 0.25)
-zoom = Vector2(2, 2)
+[node name="Camera" parent="." unique_id=717743865 instance=ExtResource("13_bx31d")]
 
 [node name="Player" parent="." unique_id=1465626810 instance=ExtResource("12_dwg8n")]
 position = Vector2(-88, 16)

@@ -1,4 +1,5 @@
 using Godot;
+using Tachyogenesis.Scripts.Interfaces;
 using Tachyogenesis.Types;
 
 namespace Tachyogenesis.Scripts.Entity.NPC;

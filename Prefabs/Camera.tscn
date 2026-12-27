@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://cgouwy3i0unba"]
+
+[ext_resource type="Script" uid="uid://q8m3xw1papei" path="res://Scripts/Camera.cs" id="1_r3gwt"]
+
+[node name="Camera" type="Camera2D" unique_id=717743865]
+scale = Vector2(0.25, 0.25)
+script = ExtResource("1_r3gwt")

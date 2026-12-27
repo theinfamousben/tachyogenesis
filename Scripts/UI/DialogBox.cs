@@ -81,7 +81,7 @@ public partial class DialogBox : Control
     {
         await _gameManager.WaitForSeconds(5f);
         if (_firstKeypressEvent) return;
-        _dialogText.Text += $"\n[font_size=16][i]Press {_gameManager.InteractKeyBBCode()} to continue.[/i][/font_size]"; // Todo: add icons for key hints
+        _dialogText.Text += $"\n[font_size=16][i]Press {_gameManager.InteractKeyBBCode()} to continue.[/i][/font_size]"; // todo: add icons for key hints
     }
 
     /// <summary>
@@ -143,7 +143,7 @@ public partial class DialogBox : Control
         switch (responses.Count)
         {
             case 0:
-                return-1; // todo: handle error
+                return -1; // todo: handle error
             case 1:
                 _choice1.Show();
                 _choice1Text.Text = responses[0];
@@ -172,8 +172,8 @@ public partial class DialogBox : Control
                 _choice4.Show();
                 _choice4Text.Text = responses[3];
                 break;
-            case> 4:
-                return-2; // todo: handle error
+            case > 4:
+                return -2; // todo: handle error
         }
 
         _currentResponse = new CycleVal
@@ -194,22 +194,19 @@ public partial class DialogBox : Control
             if (@event.IsActionPressed("exit")) _fastForward = true;
             if (@event.IsActionReleased("exit")) _fastForward = false;
         }
-
-        if (DialogState == State.Choice)
-        {
-            if (@event.IsActionPressed("dialog_next")) _currentResponse++;
-            if (@event.IsActionPressed("dialog_prev")) _currentResponse--;
-        }
     }
 
     public override void _Process(double delta)
     {
         if (DialogState == State.Choice)
         {
-            // _choice1Image.Hide();
-            // _choice2Image.Hide();
-            // _choice3Image.Hide();
-            // _choice4Image.Hide();
+            if (Input.IsActionJustPressed("dialog_next")) _currentResponse++;
+            if (Input.IsActionJustPressed("dialog_prev")) _currentResponse--;
+            
+            _choice1Image.Hide();
+            _choice2Image.Hide();
+            _choice3Image.Hide();
+            _choice4Image.Hide();
 
             _choice1Text.SetText(Decolorize(_choice1Text.Text));
             _choice2Text.SetText(Decolorize(_choice2Text.Text));
@@ -219,19 +216,19 @@ public partial class DialogBox : Control
             switch (_currentResponse)
             {
                 case 1:
-                    // _choice1Image.Show();
+                    _choice1Image.Show();
                     _choice1Text.SetText(Colorize(_choice1Text.Text));
                     break;
                 case 2:
-                    // _choice2Image.Show();
+                    _choice2Image.Show();
                     _choice2Text.SetText(Colorize(_choice2Text.Text));
                     break;
                 case 3:
-                    // _choice3Image.Show();
+                    _choice3Image.Show();
                     _choice3Text.SetText(Colorize(_choice3Text.Text));
                     break;
                 case 4:
-                    // _choice4Image.Show();
+                    _choice4Image.Show();
                     _choice4Text.SetText(Colorize(_choice4Text.Text));
                     break;
             }

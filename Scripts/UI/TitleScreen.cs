@@ -1,15 +1,18 @@
 using Godot;
+using Tachyogenesis.Data;
 
 namespace Tachyogenesis.Scripts.UI;
 
 public partial class TitleScreen : Control
 {
-    private Button _continueButton;
+    private Button _continueButton; // TEMP: Moved to Warp scene
     private GameManager _gameManager;
-    private Button _loadGameButton; // TEMP: Moved to Movement Demo
+    private Button _loadGameButton; 
     private Button _newGameButton;
     private Button _quitButton;
     private Button _settingsButton;
+
+    private LineEdit _l;
 
     // Called when the node enters the scene tree for the first time.
     public override void _Ready()
@@ -22,6 +25,8 @@ public partial class TitleScreen : Control
         _settingsButton = GetNode<Button>("SettingsButton");
         _quitButton = GetNode<Button>("SettingsButton");
 
+        _l = GetNode<LineEdit>("LineEdit");
+
         _gameManager.MusicManager.RequestPlay("res://Media/Song/Tachyon.mp3");
     }
 
@@ -29,14 +34,24 @@ public partial class TitleScreen : Control
     // ----- BUTTON CLICKS ---
     private void _OnContinueGame()
     {
-        _continueButton.Text = "under construction";
+        // _continueButton.T/ext = "under construction";
+
+        string[] mapParts = _l.Text.Split("_");
+        if (mapParts.Length != 2) return;
+        string mapPath = $"res://Scenes/Map/{mapParts[0]}/{mapParts[1]}.tscn";
+        if (!FileAccess.FileExists(mapPath)) return;
+        GetTree().ChangeSceneToFile(mapPath);
     }
 
     private void _OnLoadGame()
     {
-        // _loadGameButton.Text = "under construction";
+        if (FileAccess.FileExists($"{Constants.SAVE_DIR}/savegame.json"))
+            _ = _gameManager.LoadGame("savegame");
 
-        GetTree().ChangeSceneToFile("res://Scenes/Dev/Movement.tscn");
+        _loadGameButton.Text = "save first lol";
+
+        // _gameManager.MusicManager.RequestPlay("res://Media/Song/Blue Shift.mp3");
+        // GetTree().ChangeSceneToFile("res://Scenes/Dev/Movement.tscn");
     }
 
     private void _OnSettings()

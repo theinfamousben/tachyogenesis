@@ -24,33 +24,9 @@ public partial class Player : CharacterBody2D,
     [Signal] public delegate void HealthChangedEventHandler(float health);
     [Signal] public delegate void PlayerDiedEventHandler();
     [Signal] public delegate void TookDamageEventHandler();
-    public const float HUMANITY_LOSS_CONSTANT = 1f;
-    private const float TimeScaleSnapZone = 0.2f;
-
-    // ----- MISC -----
-    public Inventory Inventory = new();
-    public float RegenTimer;
-    public float TimeSinceLastDamaged;
-    public float ZeroHumanityHealthTimer;
-    private bool _canWallJump;
-    private Controller _controller;
-    private Vector2 _direction = new(1, 0);
 
     // ----- HEALTH -----
     private float _health;
-    private float _heldTimeScaleOrigin;
-    private float _heldTimeScaleTarget;
-    private bool _heldTimeScaleTargetReached;
-
-    // ----- HUMANITY -----
-    private float _humanity;
-    private Vector2 _reach = new(100, 0);
-    private bool _slowdownHeld;
-    private bool _speedupHeld;
-
-    // ----- NODES -----
-    private AnimatedSprite2D _sprite;
-    private float _timeScaleTarget = 1f;
     public float Health
     {
         get => _health;
@@ -60,62 +36,52 @@ public partial class Player : CharacterBody2D,
     public bool IsDead { get; private set; }
     public bool Invincible { get; set; }
     public float RegenThreshold { get; } = 10;
+    public float RegenTimer;
+    public float TimeSinceLastDamaged;
+    public float ZeroHumanityHealthTimer;
+    
+    // ----- HUMANITY -----
+    private float _humanity;
     public float Humanity
     {
         get => _humanity;
         set => _humanity = Math.Clamp(value, 0, MaxHumanity);
     }
     public float MaxHumanity { get; } = 50f;
+    public const float HUMANITY_LOSS_CONSTANT = 1f;
     public bool CanLoseHumanity { get; set; } = true;
-
-    // ----- TIME MANIPULATION ----
+    
+    // ----- NODES -----
+    private Controller _controller;
+    private AnimatedSprite2D _sprite;
+    
+    // ----- TIME MANIPULATION -----
     public bool CanManipulateTime { get; set; } = true;
-
+    private const float TimeScaleSnapZone = 0.2f;
+    private float _heldTimeScaleOrigin;
+    private float _heldTimeScaleTarget;
+    private bool _heldTimeScaleTargetReached;
+    private float _timeScaleTarget = 1f;
+    private bool _slowdownHeld;
+    private bool _speedupHeld;
+    
     // ----- MOVEMENT -----
     public float Speed { get; private set; } = 300.0f;
     public float JumpVelocity { get; private set; } = -400.0f;
     public bool MovementBlocked { get; set; } = false;
-
+    private bool _canWallJump;
+    private Vector2 _direction = new(1, 0);
+    
     // ----- COMBAT -----
+    private Vector2 _reach = new(100, 0);
     public float BaseAttack { get; private set; } = 25;
     public float Pierce { get; private set; } = 1;
+    
+    // ----- MISC -----
+    public Inventory Inventory = new();
     public Vector2 SpawnPoint { get; set; }
-
-
-    public void Die()
-    {
-        Position = Vector2.Zero;
-        IsDead = true;
-        EmitSignalPlayerDied();
-    }
     public string SaveLoadId { get; set; } = "player";
-
-    public void SetData(Dictionary data)
-    {
-        if (data.TryGetValue("health", out Variant health))
-            Health = (float)health;
-        if (data.TryGetValue("humanity", out Variant humanity))
-            Humanity = (float)humanity;
-        if (data.TryGetValue("inventory", out Variant inventory))
-            Inventory.LoadDict((Dictionary)inventory);
-    }
-
-    public void UpdateSaveDataList(ref Dictionary data)
-    {
-        data.Add(SaveLoadId, new Dictionary
-        {
-            {
-                "health", Health
-            },
-            {
-                "humanity", Humanity
-            },
-            {
-                "inventory", Inventory.ToDict()
-            }
-        });
-    }
-
+    
     /*
      * #######
      * METHODS
@@ -142,7 +108,6 @@ public partial class Player : CharacterBody2D,
         TimeSinceLastDamaged += (float)delta;
 
         UpdateTimeScale(delta);
-        ProcessCameraMovement();
         UpdateTargetOutline();
         UpdateSpriteDirection();
         UpdateHumanity((float)delta);
@@ -283,26 +248,6 @@ public partial class Player : CharacterBody2D,
     };
 
     private bool CanMove() => !(MovementBlocked || IsDead);
-
-    private void ProcessCameraMovement()
-    {
-        CoordinateRange clamps;
-        try
-        {
-            clamps = Constants.MAX_CAMERA_CLAMPS[_controller.CurrentMap];
-        }
-        catch (KeyNotFoundException)
-        {
-            ErrorHelper.WarnOnceInScene(ErrorEnums.CameraClampsNotSet, Name);
-            clamps = new CoordinateRange();
-        }
-
-        _controller.Camera.Position = new Vector2
-        (
-            Mathf.Clamp(Position.X, clamps.X1, clamps.X2),
-            Mathf.Clamp(Position.Y, clamps.Y1, clamps.Y2)
-        );
-    }
 
     private void AttemptInteract()
     {
@@ -527,4 +472,38 @@ public partial class Player : CharacterBody2D,
     {
         throw new NotImplementedException();
     }
+    
+    public void Die()
+    {
+        Position = Vector2.Zero;
+        IsDead = true;
+        EmitSignalPlayerDied();
+    }
+
+    public void SetData(Dictionary data)
+    {
+        if (data.TryGetValue("health", out Variant health))
+            SetHealth((float)health);
+        if (data.TryGetValue("humanity", out Variant humanity))
+            Humanity = (float)humanity;
+        if (data.TryGetValue("inventory", out Variant inventory))
+            Inventory.LoadDict((Dictionary)inventory);
+    }
+
+    public void UpdateSaveDataList(ref Dictionary data)
+    {
+        data.Add(SaveLoadId, new Dictionary
+        {
+            {
+                "health", Health
+            },
+            {
+                "humanity", Humanity
+            },
+            {
+                "inventory", Inventory.ToDict()
+            }
+        });
+    }
+
 }

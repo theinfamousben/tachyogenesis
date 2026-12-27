@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 using Tachyogenesis.Scripts.Entity.NPC;
 using Tachyogenesis.Scripts.Interfaces;
@@ -72,6 +73,13 @@ public partial class Entity : CharacterBody2D,
     public override void _Process(double delta)
     {
         if (Frozen) return;
+        if (this is ICollisionOverridable c)
+        {
+            if (Visible)
+                c.EnableCollision();
+            else
+                c.DisableCollision();
+        }
     }
 
 

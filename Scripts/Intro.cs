@@ -22,7 +22,6 @@ public partial class Intro : Control
 
     public void FinishCutscene()
     {
-        GetNode<GameManager>("/root/GameManager").MusicManager.RequestPlay("res://Media/Song/Unknown Place.mp3");
         GetTree().ChangeSceneToFile("res://Scenes/Map/facility/0.tscn");
     }
 }

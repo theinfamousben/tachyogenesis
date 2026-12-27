@@ -3,8 +3,8 @@
 [ext_resource type="Texture2D" uid="uid://sl5ckbhh0ec5" path="res://Media/Images/UI/diabox.png" id="1_4kulo"]
 [ext_resource type="Script" uid="uid://ke5emiixussv" path="res://Scripts/UI/DialogBox.cs" id="2_dialog"]
 [ext_resource type="FontFile" uid="uid://dxtkgpbebhb1o" path="res://Resources/Fonts/PixelOperatorMono.ttf" id="3_31cp6"]
-[ext_resource type="Texture2D" uid="uid://cjfv80kdfoa74" path="res://Media/Images/UI/keyhint_pc.png" id="4_27yuo"]
 [ext_resource type="PackedScene" uid="uid://q3guv37ellnm" path="res://Prefabs/UI/DialogChoice.tscn" id="4_31cp6"]
+[ext_resource type="Texture2D" uid="uid://fw4dyplitvu3" path="res://Media/Images/UI/empty.png" id="5_31cp6"]
 
 [sub_resource type="Theme" id="Theme_3m4li"]
 default_font = ExtResource("3_31cp6")
@@ -13,29 +13,29 @@ default_font = ExtResource("3_31cp6")
 default_font = ExtResource("3_31cp6")
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_31cp6"]
-atlas = ExtResource("4_27yuo")
-region = Rect2(128, 128, 32, 32)
+atlas = ExtResource("5_31cp6")
+region = Rect2(0, 0, 32, 32)
 
 [sub_resource type="Theme" id="Theme_31cp6"]
 default_font = ExtResource("3_31cp6")
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_o6g3y"]
-atlas = ExtResource("4_27yuo")
-region = Rect2(128, 128, 32, 32)
+atlas = ExtResource("5_31cp6")
+region = Rect2(0, 0, 32, 32)
 
 [sub_resource type="Theme" id="Theme_54nx3"]
 default_font = ExtResource("3_31cp6")
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_uoex2"]
-atlas = ExtResource("4_27yuo")
-region = Rect2(128, 128, 32, 32)
+atlas = ExtResource("5_31cp6")
+region = Rect2(0, 0, 32, 32)
 
 [sub_resource type="Theme" id="Theme_caj01"]
 default_font = ExtResource("3_31cp6")
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_gytqr"]
-atlas = ExtResource("4_27yuo")
-region = Rect2(128, 128, 32, 32)
+atlas = ExtResource("5_31cp6")
+region = Rect2(0, 0, 32, 32)
 
 [sub_resource type="Theme" id="Theme_78pa0"]
 default_font = ExtResource("3_31cp6")
@@ -107,18 +107,19 @@ patch_margin_right = 8
 patch_margin_bottom = 8
 
 [node name="Choices" type="VBoxContainer" parent="." unique_id=1011073658]
+visible = false
 layout_mode = 0
 offset_left = 24.0
-offset_top = 200.0
+offset_top = 184.0
 offset_right = 616.0
-offset_bottom = 328.0
+offset_bottom = 340.0
 
 [node name="Choice1" parent="Choices" unique_id=697592145 instance=ExtResource("4_31cp6")]
 layout_mode = 2
 
 [node name="Image" parent="Choices/Choice1" index="0" unique_id=1180805497]
-visible = false
 texture = SubResource("AtlasTexture_31cp6")
+expand_mode = 0
 
 [node name="Text" parent="Choices/Choice1" index="1" unique_id=542486596]
 theme = SubResource("Theme_31cp6")
@@ -128,8 +129,8 @@ bbcode_enabled = true
 layout_mode = 2
 
 [node name="Image" parent="Choices/Choice2" index="0" unique_id=1180805497]
-visible = false
 texture = SubResource("AtlasTexture_o6g3y")
+expand_mode = 0
 
 [node name="Text" parent="Choices/Choice2" index="1" unique_id=542486596]
 theme = SubResource("Theme_54nx3")
@@ -140,8 +141,8 @@ text = "Choice 2"
 layout_mode = 2
 
 [node name="Image" parent="Choices/Choice3" index="0" unique_id=1180805497]
-visible = false
 texture = SubResource("AtlasTexture_uoex2")
+expand_mode = 0
 
 [node name="Text" parent="Choices/Choice3" index="1" unique_id=542486596]
 theme = SubResource("Theme_caj01")
@@ -152,8 +153,8 @@ text = "Choice 3"
 layout_mode = 2
 
 [node name="Image" parent="Choices/Choice4" index="0" unique_id=1180805497]
-visible = false
 texture = SubResource("AtlasTexture_gytqr")
+expand_mode = 0
 
 [node name="Text" parent="Choices/Choice4" index="1" unique_id=542486596]
 theme = SubResource("Theme_78pa0")

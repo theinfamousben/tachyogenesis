@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Godot;
 using Godot.Collections;
@@ -13,7 +14,7 @@ public sealed partial class GameManager : Node
 {
     [Signal] public delegate void InteractKeyPressedEventHandler();
     private PlayerState _playerState;
-    public Dictionary<string, float> Stats { get; private set; }
+    public Dictionary<string, float> Stats { get; private set; } = new();
     public KeyHint.Input InputMethod { get; private set; }
     public string SaveSlot { get; private set; }
     public string SpawnpointId { get; private set; }
@@ -29,9 +30,15 @@ public sealed partial class GameManager : Node
     public async Task WaitForAction(string[] actions = null)
     {
         actions ??= ["interact"];
+        
+        while (actions.Any(k => Input.IsActionJustPressed(k)))
+        {
+            await WaitOneFrame();
+        }
+        
         while (!actions.Any(k => Input.IsActionJustPressed(k)))
         {
-            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            await WaitOneFrame();
         }
     }
 
@@ -39,7 +46,13 @@ public sealed partial class GameManager : Node
 
     public async Task<string> WaitAndReportAction(string[] actions = null)
     {
+        
         actions ??= ["interact"];
+        
+        while (actions.Any(k => Input.IsActionJustPressed(k)))
+        {
+            await WaitOneFrame();
+        }
         while (true)
         {
             foreach (string action in actions)
@@ -50,9 +63,11 @@ public sealed partial class GameManager : Node
                 }
             }
 
-            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            await WaitOneFrame();
         }
     }
+    
+    public async Task WaitOneFrame() => await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
 
     public async Task WaitForSeconds(float seconds)
         => await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
@@ -84,6 +99,7 @@ public sealed partial class GameManager : Node
 
     public void SaveGame(string spawnpointId, string saveName = "savegame")
     {
+        GD.Print("Attempting to save game...");
         var controller = GetNodeOrNull<Controller>("/root/Controller");
         if (controller is null)
         {
@@ -95,29 +111,18 @@ public sealed partial class GameManager : Node
 
         Dictionary dataToSave = new()
         {
-            {
-                "gameVersion", ProjectSettings.GetSetting("application/config/version")
-            },
-            {
-                "saveFileSchema", 1
-            },
-            {
-                "savedAt", Time.GetDatetimeStringFromSystem()
-            },
-            {
-                "game", new Dictionary
+            { "gameVersion", ProjectSettings.GetSetting("application/config/version") },
+            { "saveFileSchema", Constants.SAVE_FILE_SCHEMA },
+            { "savedAt", Time.GetDatetimeStringFromSystem() },
+            { 
+                "game", 
+                new Dictionary
                 {
-                    {
-                        "map", controller.CurrentMap
-                    },
-                    {
-                        "spawnpointId", spawnpointId
-                    }
+                    { "map", controller.CurrentMap },
+                    { "spawnpointId", spawnpointId }
                 }
             },
-            {
-                "stats", Stats
-            }
+            { "stats", Stats }
         };
 
         foreach (ISaveLoadCandidate node in controller.GetNodesInGroup<ISaveLoadCandidate>("SaveLoadCandidate"))
@@ -139,14 +144,20 @@ public sealed partial class GameManager : Node
         }
 
         saveFile.StoreLine(Json.Stringify(dataToSave));
+        GD.Print($"Game successfully saved at {ProjectSettings.GlobalizePath(savePath)}");
     }
 
-    public void LoadGame(string saveName)
+    public async Task LoadGame(string saveName)
     {
-        const int saveFileSchema = 1;
-        if (string.IsNullOrWhiteSpace(saveName)) return;
+        GD.Print($"Trying to load save at {ProjectSettings.GlobalizePath(Constants.SAVE_DIR)}/{saveName}.json");
+        
+        if (string.IsNullOrWhiteSpace(saveName))
+        {
+            ErrorHelper.Throw(ErrorEnums.SLInvalidSaveFileName, Name, $"Save File Name: {saveName}");
+            return;
+        }
 
-        saveName = saveName.TrimSuffix(".sav");
+        saveName = saveName.TrimSuffix(".json");
         string savePath = $"{Constants.SAVE_DIR}/{saveName}.json";
         if (!FileAccess.FileExists(savePath))
         {
@@ -155,10 +166,24 @@ public sealed partial class GameManager : Node
         }
 
         using FileAccess saveFile = FileAccess.Open(savePath, FileAccess.ModeFlags.Read);
-        if (saveFile is null) return;
+        if (saveFile is null)
+        {
+            ErrorHelper.Throw(ErrorEnums.SLErrorOpeningSaveFile, Name);
+            return;
+        }
 
-        var saveData = (Dictionary)(Variant)saveFile.GetAsText();
-        if (!saveData.TryGetValue("game", out Variant value))
+        var json = new Json();
+        Godot.Error error = json.Parse(saveFile.GetAsText());
+
+        if (error != Godot.Error.Ok)
+        {
+            ErrorHelper.Throw(ErrorEnums.SLErrorParsingSaveFile, Name, $"{error}");
+            return;
+        }
+        
+        var save = (Dictionary)json.Data;
+
+        if (!save.TryGetValue("game", out Variant value))
         {
             ErrorHelper.Throw(ErrorEnums.SLNoGameSectionInSaveFile, Name);
             return;
@@ -166,27 +191,41 @@ public sealed partial class GameManager : Node
 
         var game = (Dictionary)value;
 
-        if ((int)game["saveFileSchema"] != saveFileSchema)
+        if ((int)save["saveFileSchema"] != Constants.SAVE_FILE_SCHEMA)
         {
             ErrorHelper.Warn(ErrorEnums.SLSaveFileVersionMismatch, Name);
         }
 
         string[] mapParts = ((string)game["map"]).Split("_");
-        GetTree().ChangeSceneToFile($"res://Scenes/Map/{mapParts[0]}/{mapParts[1]}");
+        string scenePath = $"res://Scenes/Map/{mapParts[0]}/{mapParts[1]}.tscn";
+        if (!FileAccess.FileExists(scenePath))
+        {
+            return; // todo: add error
+        }
+        
+        GetTree().ChangeSceneToFile(scenePath);
 
-        var controller = GetNodeOrNull<Controller>("/root/Controller");
-
-        // this is so ugly
-        if (Constants.SPAWNPOINT_LOCATIONS.TryGetValue($"{mapParts[0]}_{mapParts[1]}_{game["spawnpointId"]}", out Vector2 loc))
-            controller.Player.Position = loc;
-
+        Controller controller;
+        int frames = 0;
+        
+        do
+        {
+            controller = GetNodeOrNull<Controller>("/root/Controller");
+            await WaitOneFrame();
+            frames++;
+        } while (controller is null);
+        
+        SpawnpointId = $"{mapParts[0]}_{mapParts[1]}_{game["spawnpointId"]}";
+        
         foreach (ISaveLoadCandidate node in controller.GetNodesInGroup<ISaveLoadCandidate>("SaveLoadCandidate"))
         {
-            if (saveData.ContainsKey(node.SaveLoadId))
+            if (save.ContainsKey(node.SaveLoadId))
             {
-                node.SetData((Dictionary)saveData[node.SaveLoadId]);
+                node.SetData((Dictionary)save[node.SaveLoadId]);
             }
         }
+        
+        GD.Print($"Loaded Save (took {frames} frames)");
     }
 
     public void SetStat(string key, float value) => Stats[key] = value;

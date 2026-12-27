@@ -24,7 +24,11 @@ public partial class ErrorHelper : Node
         new("Save Directory not found", ErrorEnums.SLSaveDirectoryNotFound),
         new("Node not found in Scene tree", ErrorEnums.SLMissingNodeInTree),
         new("No \"game\" section in save file", ErrorEnums.SLNoGameSectionInSaveFile),
-        new("Save File not found", ErrorEnums.SLSaveFileNotFound)
+        new("Save File not found", ErrorEnums.SLSaveFileNotFound),
+        new("Invalid Save File Name", ErrorEnums.SLInvalidSaveFileName),
+        new("Error Opening Save File", ErrorEnums.SLErrorOpeningSaveFile),
+        new("Error Parsing File", ErrorEnums.SLErrorParsingSaveFile),
+        new("No Song for Level declared", ErrorEnums.NoSongForLevel)
     ];
 
     public static void SceneChanged()
@@ -124,6 +128,7 @@ public enum ErrorEnums
     CameraClampsNotSet,
     OutlineMaterialNotSet,
     OnLoadMethodNotDeclared,
+    NoSongForLevel,
 
     // --- CUTSCENES ---
     CInvalidCutsceneHost,
@@ -135,5 +140,8 @@ public enum ErrorEnums
     SLSaveDirectoryNotFound,
     SLSaveFileNotFound,
     SLMissingNodeInTree,
-    SLNoGameSectionInSaveFile
+    SLNoGameSectionInSaveFile,
+    SLInvalidSaveFileName,
+    SLErrorOpeningSaveFile,
+    SLErrorParsingSaveFile,
 }
