@@ -2,6 +2,7 @@ using System.Threading.Tasks;
 using Godot;
 using Tachyogenesis.Scripts;
 using Tachyogenesis.Scripts.Entity.StaticInteractableObject;
+using Tachyogenesis.Scripts.UI;
 
 namespace Tachyogenesis.Data.Cutscenes.Facility;
 
@@ -21,8 +22,8 @@ public class Facility0StartSequence : Cutscene
         EnterCutscene(controller);
         controller.Player.Hide();
 
-        var dialog = controller.Dialog;
-        var gameManager = controller.GameManager;
+        DialogBox dialog = controller.Dialog;
+        GameManager gameManager = controller.GameManager;
 
         await gameManager.WaitForSeconds(1f);
         controller.Player.Show();

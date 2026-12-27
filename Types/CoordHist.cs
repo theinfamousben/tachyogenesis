@@ -16,7 +16,7 @@ public class CoordHist(Vector2 origin)
     public CoordinatePair Pop()
     {
         if (_entries.Count < 1) return Origin;
-        var entry = _entries[^1];
+        CoordinatePair entry = _entries[^1];
         _entries.RemoveAt(_entries.Count - 1);
         return entry;
     }

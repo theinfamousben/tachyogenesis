@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 using Tachyogenesis.Scripts.Interfaces;
 
@@ -9,8 +10,8 @@ public partial class ParkourTrigger : Trigger
     {
         if (body is not Player) return;
 
-        var blockade = GetNode<Controller>("/root/Controller").GetNodesInGroup<IFreezable>("Parkour");
-        foreach (var node in blockade)
+        List<IFreezable> blockade = GetNode<Controller>("/root/Controller").GetNodesInGroup<IFreezable>("Parkour");
+        foreach (IFreezable node in blockade)
         {
             node.Frozen = false;
         }

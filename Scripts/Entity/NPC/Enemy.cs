@@ -49,7 +49,7 @@ public partial class Enemy : NPC
         if (Controller.TimeScale < 0)
         {
             HasTarget = false;
-            var snapshot = _coordHist.GetLatestAtOrBefore(Controller.Elapsed);
+            CoordinatePair? snapshot = _coordHist.GetLatestAtOrBefore(Controller.Elapsed);
             if (snapshot is not { } position) return;
 
             Position = new Vector2(position.x, position.y);
@@ -89,12 +89,12 @@ public partial class Enemy : NPC
     {
         if (!HasTarget) return;
 
-        var playerPosition = Controller.Player.GlobalPosition;
+        Vector2 playerPosition = Controller.Player.GlobalPosition;
         if (GlobalPosition.DistanceTo(playerPosition) > AttackRange)
         {
             // Velocity = new Vector2(Mathf.MoveToward(Velocity.X, Mathf.Sign(playerPosition.X - GlobalPosition.X) * Mathf.Max(0.0f, MoveSpeed), Mathf.Max(0.0f, MoveSpeed) * (float)GetPhysicsProcessDeltaTime()), Velocity.Y);
 
-            var velocity = Velocity;
+            Vector2 velocity = Velocity;
             Vector2 dir = new(Mathf.Sign(playerPosition.X - GlobalPosition.X), 0);
             velocity.X = dir.X * MoveSpeed;
             Velocity = velocity;

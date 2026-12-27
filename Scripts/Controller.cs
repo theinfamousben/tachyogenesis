@@ -74,12 +74,12 @@ public partial class Controller : Node2D
         Player.HealthChanged += _ => Hud.UpdateHealth(Player.Health);
 
         Player.Health = Player.MaxHealth;
-        var playerState = GameManager.GetPlayerState();
+        PlayerState playerState = GameManager.GetPlayerState();
         if (playerState is not null) LoadPlayerState(playerState);
         if (!string.IsNullOrEmpty(GameManager.SpawnpointId))
         {
             string spawnpointKey = $"{CurrentMap}_{GameManager.SpawnpointId}";
-            if (Constants.SPAWNPOINT_LOCATIONS.TryGetValue(spawnpointKey, out var spawnpoint))
+            if (Constants.SPAWNPOINT_LOCATIONS.TryGetValue(spawnpointKey, out Vector2 spawnpoint))
             {
                 Player.Position = new Vector2(spawnpoint.X, spawnpoint.Y);
                 Player.SpawnPoint = Player.Position;
@@ -174,7 +174,7 @@ public partial class Controller : Node2D
             .. GetNodesInGroup<IFreezable>("PhysicsObject")
         ];
 
-        foreach (var o in objects)
+        foreach (IFreezable o in objects)
         {
             o.Frozen = true;
         }
@@ -188,7 +188,7 @@ public partial class Controller : Node2D
             .. GetNodesInGroup<IFreezable>("PhysicsObject")
         ];
 
-        foreach (var o in objects)
+        foreach (IFreezable o in objects)
         {
             o.Frozen = false;
         }

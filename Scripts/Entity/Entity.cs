@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using Tachyogenesis.Scripts.Entity.NPC;
 using Tachyogenesis.Scripts.Interfaces;
 using Tachyogenesis.Types;
 
@@ -21,8 +22,13 @@ public partial class Entity : CharacterBody2D,
     IFreezable,
     IPerishable
 {
+    public enum DmgSource
+    {
+        None,
+        Player
+    }
+    
     private float _interactTimer;
-
     private bool _outlineEnabled = true;
 
     protected Entity()
@@ -69,31 +75,45 @@ public partial class Entity : CharacterBody2D,
     }
 
 
-    public virtual void SetHealth(float health)
+    public virtual void SetHealth(float health, DmgSource source = 0)
     {
         Health = Mathf.Clamp(health, 0, MaxHealth);
 
         if (health <= 0)
         {
+            if (source == DmgSource.Player)
+            {
+                Controller.GameManager.IncrementStat("entitiesKilled");
+                if (this is Enemy)
+                {
+                    Controller.GameManager.IncrementStat("enemiesKilled");
+                }
+            }
             Die();
         }
     }
 
-    public virtual void ChangeHealth(float dHealth) => SetHealth(Health + dHealth);
+    public virtual void ChangeHealth(float dHealth, DmgSource source = 0)
+    {
+        SetHealth(Health + dHealth, source);
+    }
 
-    public virtual void TakeDamage(float dmg) => ChangeHealth(-dmg);
+    public virtual void TakeDamage(float dmg, DmgSource source = 0)
+    {
+        ChangeHealth(-dmg, source);
+    }
 
     public virtual void Interact() { }
 
     public virtual void SetOutline(bool enabled, Color? pColor = null, bool showBorder = true, bool showHint = true)
     {
-        var color = pColor ?? new Color(1, 1, 1);
+        Color color = pColor ?? new Color(1, 1, 1);
 
         if (enabled && showHint && !HasNode("KeyHint"))
         {
             if (HasNode("KeyHint")) return;
 
-            var instance = GD.Load<PackedScene>("res://Prefabs/UI/KeyHint.tscn").Instantiate();
+            Node instance = GD.Load<PackedScene>("res://Prefabs/UI/KeyHint.tscn").Instantiate();
             instance.Name = "KeyHint";
             var spriteNode = instance.GetNode<AnimatedSprite2D>("AnimatedSprite2D");
             spriteNode.Scale = new Vector2(0.67f, 0.67f);

@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using Godot;
 using Tachyogenesis.Scripts;
+using Tachyogenesis.Scripts.UI;
 
 namespace Tachyogenesis.Data.Cutscenes;
 
@@ -17,7 +18,7 @@ public class IntroSequence : Cutscene
             return;
         }
 
-        var dialog = intro.Dialog;
+        DialogBox dialog = intro.Dialog;
         var gameManager = intro.GetNode<GameManager>("/root/GameManager");
 
         await gameManager.WaitForSeconds(1f);

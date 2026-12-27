@@ -29,7 +29,7 @@ public partial class ErrorHelper : Node
 
     public static void SceneChanged()
     {
-        foreach (var e in Errors)
+        foreach (Error e in Errors)
         {
             e.ThrownInScene = false;
         }

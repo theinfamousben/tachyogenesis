@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 using Tachyogenesis.Scripts.Interfaces;
 
@@ -9,8 +10,8 @@ public partial class BlockadeBTrigger : Trigger
     {
         if (body is not Player) return;
 
-        var blockade = GetNode<Controller>("/root/Controller").GetNodesInGroup<IFreezable>("BlockadeB");
-        foreach (var node in blockade)
+        List<IFreezable> blockade = GetNode<Controller>("/root/Controller").GetNodesInGroup<IFreezable>("BlockadeB");
+        foreach (IFreezable node in blockade)
         {
             node.Frozen = false;
         }

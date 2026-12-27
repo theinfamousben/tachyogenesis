@@ -12,8 +12,8 @@ namespace Tachyogenesis.Scripts;
 public sealed partial class GameManager : Node
 {
     [Signal] public delegate void InteractKeyPressedEventHandler();
-    public Dictionary Stats;
     private PlayerState _playerState;
+    public Dictionary<string, float> Stats { get; private set; }
     public KeyHint.Input InputMethod { get; private set; }
     public string SaveSlot { get; private set; }
     public string SpawnpointId { get; private set; }
@@ -22,6 +22,8 @@ public sealed partial class GameManager : Node
     public override void _Ready()
     {
         MusicManager = GetNode<MusicManager>("/root/MusicManager");
+        Stats.Add("entitiesKilled", 0);
+        Stats.Add("enemiesKilled", 0);
     }
 
     public async Task WaitForAction(string[] actions = null)
@@ -118,7 +120,7 @@ public sealed partial class GameManager : Node
             }
         };
 
-        foreach (var node in controller.GetNodesInGroup<ISaveLoadCandidate>("SaveLoadCandidate"))
+        foreach (ISaveLoadCandidate node in controller.GetNodesInGroup<ISaveLoadCandidate>("SaveLoadCandidate"))
         {
             node.UpdateSaveDataList(ref dataToSave);
         }
@@ -129,7 +131,7 @@ public sealed partial class GameManager : Node
             DirAccess.MakeDirAbsolute(ProjectSettings.GlobalizePath($"{Constants.SAVE_DIR}"));
         }
 
-        using var saveFile = FileAccess.Open(savePath, FileAccess.ModeFlags.Write);
+        using FileAccess saveFile = FileAccess.Open(savePath, FileAccess.ModeFlags.Write);
         if (saveFile is null)
         {
             ErrorHelper.Throw(ErrorEnums.SLSaveFileIsNull, customMessage: $"Save File Path: {savePath}\nAbsolute Path: {ProjectSettings.GlobalizePath(savePath)}\nError: {FileAccess.GetOpenError()}");
@@ -152,11 +154,11 @@ public sealed partial class GameManager : Node
             return;
         }
 
-        using var saveFile = FileAccess.Open(savePath, FileAccess.ModeFlags.Read);
+        using FileAccess saveFile = FileAccess.Open(savePath, FileAccess.ModeFlags.Read);
         if (saveFile is null) return;
 
         var saveData = (Dictionary)(Variant)saveFile.GetAsText();
-        if (!saveData.TryGetValue("game", out var value))
+        if (!saveData.TryGetValue("game", out Variant value))
         {
             ErrorHelper.Throw(ErrorEnums.SLNoGameSectionInSaveFile, Name);
             return;
@@ -175,10 +177,10 @@ public sealed partial class GameManager : Node
         var controller = GetNodeOrNull<Controller>("/root/Controller");
 
         // this is so ugly
-        if (Constants.SPAWNPOINT_LOCATIONS.TryGetValue($"{mapParts[0]}_{mapParts[1]}_{game["spawnpointId"]}", out var loc))
+        if (Constants.SPAWNPOINT_LOCATIONS.TryGetValue($"{mapParts[0]}_{mapParts[1]}_{game["spawnpointId"]}", out Vector2 loc))
             controller.Player.Position = loc;
 
-        foreach (var node in controller.GetNodesInGroup<ISaveLoadCandidate>("SaveLoadCandidate"))
+        foreach (ISaveLoadCandidate node in controller.GetNodesInGroup<ISaveLoadCandidate>("SaveLoadCandidate"))
         {
             if (saveData.ContainsKey(node.SaveLoadId))
             {
@@ -187,12 +189,12 @@ public sealed partial class GameManager : Node
         }
     }
 
-    public void SetStat(string key, Variant value) => Stats[key] = value;
+    public void SetStat(string key, float value) => Stats[key] = value;
     public void IncrementStat(string key)
     {
         if (Stats.ContainsKey(key))
         {
-            SetStat(key, (float)Stats[key] + 1);
+            SetStat(key, Stats[key] + 1);
         }
         else
         {

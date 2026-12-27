@@ -48,7 +48,7 @@ public partial class Modal : Control
 
         var buttonScene = GD.Load<PackedScene>(ButtonScenePath);
 
-        foreach (var option in _options)
+        foreach ((Action action, string name) option in _options)
         {
             var button = buttonScene.Instantiate<Button>();
             button.Text = option.name;

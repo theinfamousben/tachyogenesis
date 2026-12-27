@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Godot;
+using Tachyogenesis.Types;
 
 namespace Tachyogenesis.Scripts.UI;
 
@@ -142,7 +143,7 @@ public partial class DialogBox : Control
         switch (responses.Count)
         {
             case 0:
-                return -1; // todo: handle error
+                return-1; // todo: handle error
             case 1:
                 _choice1.Show();
                 _choice1Text.Text = responses[0];
@@ -171,8 +172,8 @@ public partial class DialogBox : Control
                 _choice4.Show();
                 _choice4Text.Text = responses[3];
                 break;
-            case > 4:
-                return -2; // todo: handle error
+            case> 4:
+                return-2; // todo: handle error
         }
 
         _currentResponse = new CycleVal
@@ -261,31 +262,4 @@ public partial class DialogBox : Control
 
     public string Colorize(string str) => $"[color=yellow]{str}[/color]";
     public string Decolorize(string str) => str.TrimPrefix("[color=yellow]").TrimSuffix("[/color]");
-}
-
-public class CycleVal
-{
-    public (int min, int max) Range;
-    public int Value;
-
-    public static CycleVal operator +(CycleVal left, int right)
-    {
-        left.Value += right;
-        if (left.Value > left.Range.max)
-            left.Value = left.Range.min;
-        return left;
-    }
-
-    public static CycleVal operator -(CycleVal left, int right)
-    {
-        left.Value -= right;
-        if (left.Value < left.Range.min)
-            left.Value = left.Range.max;
-        return left;
-    }
-
-    public static CycleVal operator ++(CycleVal v) => v + 1;
-    public static CycleVal operator --(CycleVal v) => v - 1;
-
-    public static implicit operator int(CycleVal v) => v.Value;
 }

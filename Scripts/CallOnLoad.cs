@@ -60,9 +60,9 @@ file class Levels
 
         host.Player.CanLoseHumanity = false;
         host.Player.CanManipulateTime = false;
-        foreach (var node in host.GetNodesInGroup<IFreezable>("BlockadeA"))
+        foreach (IFreezable node in host.GetNodesInGroup<IFreezable>("BlockadeA"))
             node.Frozen = true;
-        foreach (var node in host.GetNodesInGroup<IFreezable>("BlockadeB"))
+        foreach (IFreezable node in host.GetNodesInGroup<IFreezable>("BlockadeB"))
             node.Frozen = true;
 
         _ = new Facility1HumanitySequence().Play(host);

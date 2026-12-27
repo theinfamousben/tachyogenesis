@@ -2,6 +2,7 @@ using System.Threading.Tasks;
 using Godot;
 using Tachyogenesis.Scripts;
 using Tachyogenesis.Scripts.Entity.StaticInteractableObject;
+using Tachyogenesis.Scripts.UI;
 
 namespace Tachyogenesis.Data.Cutscenes.Facility;
 
@@ -21,7 +22,7 @@ public class Facility0TachyoKinSequence : Cutscene
             return;
         }
 
-        var dialog = cutscene.Controller.Dialog;
+        DialogBox dialog = cutscene.Controller.Dialog;
         var gameManager = cutscene.GetNode<GameManager>("/root/GameManager");
         cutscene.Controller.Player.MovementBlocked = true;
 

@@ -1,3 +1,4 @@
+using Godot;
 using Godot.Collections;
 
 namespace Tachyogenesis.Scripts;
@@ -20,13 +21,13 @@ public class Inventory
 
     public void LoadDict(Dictionary dict)
     {
-        foreach (var (key, value) in dict)
+        foreach ((Variant key, Variant value) in dict)
         {
             string k = key.AsString();
 
             switch (k)
             {
-                case "hasTachyoConverter":
+                case"hasTachyoConverter":
                     HasTachyoConverter = (bool)value;
                     break;
             }

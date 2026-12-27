@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using Godot;
 using Tachyogenesis.Scripts;
+using Tachyogenesis.Scripts.UI;
 
 namespace Tachyogenesis.Data.Cutscenes.Facility;
 
@@ -15,8 +16,8 @@ public class Facility2TestCutscene : Cutscene
         }
 
         EnterCutscene(controller);
-        var dialog = controller.Dialog;
-        var gameManger = controller.GameManager;
+        DialogBox dialog = controller.Dialog;
+        GameManager gameManger = controller.GameManager;
 
         int response;
 

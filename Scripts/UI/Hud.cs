@@ -73,7 +73,7 @@ public partial class Hud : Control
                     : $"[color=gray]00[/color]{num}"
                 : $"[color=gray]0[/color]{num}"
             : num.ToString();
-        return $"{part}";
+        return$"{part}";
     }
     private string VitalFormat(int num)
     {
@@ -88,7 +88,7 @@ public partial class Hud : Control
                     : $"[color={colors.col2}]00[/color][color={colors.col1}]{num}[/color]"
                 : $"[color={colors.col2}]0[/color][color={colors.col1}]{num}[/color]"
             : $"[color={colors.col1}]{num.ToString()}[/color]";
-        return $"{part}";
+        return$"{part}";
     }
 
     public void UpdateHealth(float health) => HealthLabel.Text = FormatHealth(health);

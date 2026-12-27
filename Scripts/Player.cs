@@ -92,11 +92,11 @@ public partial class Player : CharacterBody2D,
 
     public void SetData(Dictionary data)
     {
-        if (data.TryGetValue("health", out var health))
+        if (data.TryGetValue("health", out Variant health))
             Health = (float)health;
-        if (data.TryGetValue("humanity", out var humanity))
+        if (data.TryGetValue("humanity", out Variant humanity))
             Humanity = (float)humanity;
-        if (data.TryGetValue("inventory", out var inventory))
+        if (data.TryGetValue("inventory", out Variant inventory))
             Inventory.LoadDict((Dictionary)inventory);
     }
 
@@ -166,7 +166,7 @@ public partial class Player : CharacterBody2D,
             _canWallJump = true;
         }
 
-        var velocity = Velocity;
+        Vector2 velocity = Velocity;
 
         // Add the gravity.
         if (!IsOnFloor())
@@ -188,7 +188,7 @@ public partial class Player : CharacterBody2D,
             }
         }
 
-        var dir = CanMove()
+        Vector2 dir = CanMove()
             ? Input.GetVector("move_left", "move_right", "ui_down", "ui_up")
             : Vector2.Zero;
 
@@ -307,10 +307,10 @@ public partial class Player : CharacterBody2D,
     private void AttemptInteract()
     {
         if (_controller.InCutscene) return;
-        var targets = GetInteractablesWithinReach();
+        List<Entity.Entity> targets = GetInteractablesWithinReach();
 
         if (targets.Count < 1) return;
-        var closest = GetClosestTarget(targets);
+        Entity.Entity closest = GetClosestTarget(targets);
 
         closest.Interact();
     }
@@ -318,7 +318,7 @@ public partial class Player : CharacterBody2D,
     private Entity.Entity GetClosestTarget(List<Entity.Entity> targets)
     {
         Entity.Entity closest = null;
-        foreach (var node in targets)
+        foreach (Entity.Entity node in targets)
         {
             if (node is not { Interactable: true }) continue;
             if (closest == null || node.Position.DistanceTo(Position) < closest.Position.DistanceTo(Position))
@@ -332,10 +332,10 @@ public partial class Player : CharacterBody2D,
 
     private List<Entity.Entity> GetInteractablesWithinReach()
     {
-        var targets = GetInteractables();
+        List<Entity.Entity> targets = GetInteractables();
         List<Entity.Entity> targetsWithinReach = [];
 
-        foreach (var target in targets)
+        foreach (Entity.Entity target in targets)
         {
             if (IsWithinReach(target))
             {
@@ -355,7 +355,7 @@ public partial class Player : CharacterBody2D,
     {
         List<Enemy> targets = [];
 
-        foreach (var node in GetTree().GetNodesInGroup("Enemy"))
+        foreach (Node node in GetTree().GetNodesInGroup("Enemy"))
         {
             var e = node as Enemy;
             targets.Add(e);
@@ -366,10 +366,10 @@ public partial class Player : CharacterBody2D,
 
     private List<Enemy> GetEnemiesWithinReach()
     {
-        var targets = GetEnemies();
+        List<Enemy> targets = GetEnemies();
         List<Enemy> targetsWithinReach = [];
 
-        foreach (var e in targets)
+        foreach (Enemy e in targets)
         {
             if (IsWithinReach(e))
             {
@@ -388,15 +388,14 @@ public partial class Player : CharacterBody2D,
 
     private void UpdateTargetOutline()
     {
-        var targets = GetInteractables();
-        foreach (var target in targets)
+        List<Entity.Entity> targets = GetInteractables();
+        foreach (Entity.Entity target in targets)
         {
-            if (target is not { } e) continue;
-            e.SetOutline(false);
+            target?.SetOutline(false);
         }
 
         if (targets.Count < 1) return;
-        var closest = GetClosestTarget(targets);
+        Entity.Entity closest = GetClosestTarget(targets);
         if (IsWithinReach(closest))
         {
             if (closest is Door { Locked: true } || closest is Door { Closable: false, IsOpen: true } || !closest.Interactable)
@@ -420,7 +419,7 @@ public partial class Player : CharacterBody2D,
             return 0f;
         if (absDistanceToOne < absDistanceToNegativeOne)
             return 1f;
-        return -1f;
+        return-1f;
     }
 
     private void UpdateTimeScale(double delta)
@@ -494,7 +493,7 @@ public partial class Player : CharacterBody2D,
 
     public void Attack()
     {
-        var targets = SortClosestToPlayer(GetEnemiesWithinReach());
+        List<Enemy> targets = SortClosestToPlayer(GetEnemiesWithinReach());
         List<Enemy> targetsToHit = [];
 
         for (int i = 0; i < targets.Count && i <= Math.Floor(Pierce); i++)
@@ -502,7 +501,7 @@ public partial class Player : CharacterBody2D,
             targetsToHit.Add(targets[i]);
         }
 
-        foreach (var e in targetsToHit)
+        foreach (Enemy e in targetsToHit)
         {
             e.TakeDamage(CalculateAttackDamage());
         }

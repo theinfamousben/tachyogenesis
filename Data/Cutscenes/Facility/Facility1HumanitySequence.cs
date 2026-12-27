@@ -2,6 +2,7 @@ using System.Threading.Tasks;
 using Godot;
 using Tachyogenesis.Scripts;
 using Tachyogenesis.Scripts.Interfaces;
+using Tachyogenesis.Scripts.UI;
 
 namespace Tachyogenesis.Data.Cutscenes.Facility;
 
@@ -19,8 +20,8 @@ public class Facility1HumanitySequence : Cutscene
         }
 
         EnterCutscene(controller);
-        var gameManager = controller.GameManager;
-        var dialog = controller.Dialog;
+        GameManager gameManager = controller.GameManager;
+        DialogBox dialog = controller.Dialog;
 
         dialog.Show();
 
@@ -32,7 +33,7 @@ public class Facility1HumanitySequence : Cutscene
 
         controller.Player.CanLoseHumanity = true;
         controller.Player.CanManipulateTime = true;
-        foreach (var node in controller.GetNodesInGroup<IFreezable>("BlockadeA"))
+        foreach (IFreezable node in controller.GetNodesInGroup<IFreezable>("BlockadeA"))
             node.Frozen = false;
 
         dialog.Hide();

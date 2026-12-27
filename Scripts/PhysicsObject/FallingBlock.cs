@@ -32,7 +32,7 @@ public partial class FallingBlock : PhysicsObject
         else if (Controller.TimeScale < 0)
         {
             Freeze = true;
-            var e = CoordHist.GetLatestAtOrBefore(Controller.Elapsed);
+            CoordinatePair? e = CoordHist.GetLatestAtOrBefore(Controller.Elapsed);
             if (e is not { } p) return;
 
             SetRewoundPosition(new Vector2(p.x, p.y));
