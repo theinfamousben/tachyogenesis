@@ -23,6 +23,7 @@ size = Vector2(32, 64)
 script = ExtResource("1_kmgek")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1840020799]
+visible = false
 
 [node name="Hud" parent="CanvasLayer" unique_id=1271269019 instance=ExtResource("4_gw0kk")]
 
@@ -43,7 +44,6 @@ tile_set = ExtResource("5_43m1x")
 [node name="BlockadeBTrigger" parent="Triggers" unique_id=413116979 instance=ExtResource("7_p4ve3")]
 position = Vector2(432, -832)
 script = ExtResource("8_860ae")
-TriggerOnce = true
 
 [node name="CollisionShape2D" parent="Triggers/BlockadeBTrigger" index="0" unique_id=1319660764]
 shape = SubResource("RectangleShape2D_p4ve3")
@@ -52,7 +52,6 @@ metadata/_edit_lock_ = true
 [node name="ParkourTrigger" parent="Triggers" unique_id=2027996006 instance=ExtResource("7_p4ve3")]
 position = Vector2(1264, -832)
 script = ExtResource("9_t0gfs")
-TriggerOnce = true
 
 [node name="CollisionShape2D" parent="Triggers/ParkourTrigger" index="0" unique_id=1319660764]
 shape = SubResource("RectangleShape2D_p4ve3")
@@ -63,7 +62,6 @@ metadata/_edit_lock_ = true
 [node name="ToF2Door" parent="InteractableObjects" unique_id=167602863 instance=ExtResource("7_q5sg6")]
 position = Vector2(3280, -752)
 script = ExtResource("8_43m1x")
-IsOpen = true
 
 [node name="Door1" parent="InteractableObjects" unique_id=2112577569 instance=ExtResource("7_q5sg6")]
 position = Vector2(2640, -1200)

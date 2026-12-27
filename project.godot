@@ -38,6 +38,18 @@ project/assembly_name="Tachyogenesis"
 
 enabled=PackedStringArray("res://addons/godot_super-wakatime/plugin.cfg", "res://addons/rider-plugin/plugin.cfg")
 
+[file_customization]
+
+folder_colors={
+"res://Data/": "blue",
+"res://Media/": "red",
+"res://Prefabs/": "orange",
+"res://Resources/": "yellow",
+"res://Scenes/": "green",
+"res://Scripts/": "teal",
+"res://Types/": "purple"
+}
+
 [input]
 
 interact={

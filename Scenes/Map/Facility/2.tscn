@@ -36,26 +36,18 @@ tile_set = ExtResource("5_t1qoo")
 
 [node name="Door1" parent="InteractableObjects" unique_id=167602863 instance=ExtResource("6_c1u5l")]
 position = Vector2(-144, -16)
-Locked = true
-IsOpen = true
-Closable = false
 
 [node name="Door2" parent="InteractableObjects" unique_id=1011771471 instance=ExtResource("6_c1u5l")]
 position = Vector2(592, -16)
-Locked = true
 
 [node name="ToOfficeDoor" parent="InteractableObjects" unique_id=826389910 instance=ExtResource("6_c1u5l")]
 visible = false
 position = Vector2(272, -16)
 script = ExtResource("7_njd7q")
-IsOpen = true
-Closable = false
 
 [node name="FromOfficeDoor" parent="InteractableObjects" unique_id=1708722416 instance=ExtResource("6_c1u5l")]
 position = Vector2(-1232, -16)
 script = ExtResource("8_r4y83")
-IsOpen = true
-Closable = false
 
 [node name="StaticObjects" type="Node2D" parent="." unique_id=1301682673]
 
